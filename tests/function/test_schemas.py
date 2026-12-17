@@ -13,7 +13,7 @@ import pytest
 from main import GROUPS, transform
 
 ROOT = Path(__file__).parents[2]
-DUMMY = ROOT / "data" / "dummy"
+DUMMY = ROOT / "data" / "dummy_raw"
 SCHEMAS = ROOT / "terraform" / "modules" / "content_pipeline" / "schemas"
 
 TABLES = [(group, name) for group, names in GROUPS.items() for name in names]

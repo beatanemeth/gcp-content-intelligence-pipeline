@@ -9,7 +9,7 @@ from google.cloud import bigquery
 import main
 from main import GROUPS, handle_event, is_too_old, ready_group
 
-DUMMY = Path(__file__).parents[2] / "data" / "dummy"
+DUMMY = Path(__file__).parents[2] / "data" / "dummy_raw"
 BUCKET = "content-demo-sim-content-data"
 UTC = timezone.utc  # noqa: UP017 (the laptop runs Python 3.10)
 

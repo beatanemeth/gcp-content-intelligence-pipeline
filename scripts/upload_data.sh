@@ -7,7 +7,7 @@
 # in the simulation.
 #
 # Usage, from any folder (the data folder is relative to the repository root):
-#   scripts/upload_data.sh [data folder]    # default: data/dummy
+#   scripts/upload_data.sh [data folder]    # default: data/dummy_raw
 #
 # Safe to run again: files and markers are overwritten; the loads replace the rows.
 
@@ -15,7 +15,7 @@ set -euo pipefail # stop at the first error, an unset variable or a failed pipe
 
 cd "$(dirname "$0")/.."
 
-DATA_DIR="${1:-data/dummy}"
+DATA_DIR="${1:-data/dummy_raw}"
 # Not GROUPS: bash keeps the user's group IDs in GROUPS and ignores assignments to it.
 DATA_GROUPS=(blogs articles)
 

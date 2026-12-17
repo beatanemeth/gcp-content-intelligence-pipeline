@@ -1,5 +1,5 @@
-# Offline checks only: no GCP credentials, no backend, a mocked provider.
-name: Terraform checks
+# Offline checks only: no GCP credentials, no Terraform backend.
+name: Checks
 
 on:
   pull_request:
@@ -13,12 +13,44 @@ permissions:
   contents: read
 
 jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # uv installs the Python of requires-python and the locked dev dependencies.
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check
+
+      - name: Format
+        run: uv run ruff format --check
+
+      - name: Types
+        run: uv run pyright
+
+      - name: Test
+        run: uv run pytest
+
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # ShellCheck is preinstalled on the runner; it lints the scripts and runs none of them.
+      - name: ShellCheck
+        run: shellcheck bootstrap/*.sh scripts/*.sh
+
   terraform:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      # Same versions as the laptop.
+      # The same versions as on the laptop.
       - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "1.16.x"
@@ -31,14 +63,15 @@ jobs:
         run: terraform fmt -check -recursive
         working-directory: terraform
 
-      # Validating the root module also validates the module it calls.
+      # -backend=false: no state bucket and no credentials; validating the environment also validates the module.
       - name: Validate
-        working-directory: terraform/environments/dev
+        working-directory: terraform/envs/dev
         run: |
           terraform init -backend=false -input=false
           terraform validate
 
-      - name: Test (mocked provider)
+      # The Google provider is mocked: the tests create nothing in GCP.
+      - name: Test
         working-directory: terraform/modules/content_pipeline
         run: |
           terraform init -backend=false -input=false

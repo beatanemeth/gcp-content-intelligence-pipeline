@@ -1,26 +1,37 @@
-"""Check the cleaned records against the staging schemas.
-
-The BigQuery emulator loads a record with an unknown field (and drops the field)
-or without a REQUIRED field; real BigQuery fails the load. This test covers both
-rules offline, so CI also catches a change to the function or the schemas.
-"""
-
 import json
 from pathlib import Path
 
+import main
 import pytest
 
-from main import GROUPS, transform
-
 ROOT = Path(__file__).parents[2]
-DUMMY = ROOT / "data" / "dummy_raw"
-SCHEMAS = ROOT / "terraform" / "modules" / "content_pipeline" / "schemas"
+DUMMY_RAW = ROOT / "data/dummy_raw"
+SCHEMAS = ROOT / "terraform/modules/content_pipeline/schemas"
 
-TABLES = [(group, name) for group, names in GROUPS.items() for name in names]
+# Each raw file with its group folder; the table and schema take the file's name.
+FILES = [(group, name) for group, names in main.GROUPS.items() for name in names]
 
 
 def schema_problems(record: dict, columns: list[dict], prefix: str = "") -> list[str]:
-    """List the unknown fields and the missing REQUIRED fields of one record."""
+    """
+    Return the unknown fields and the missing REQUIRED fields of one record.
+
+    BigQuery fails a load on either, so the dummy data must have neither.
+
+    Parameters
+    ----------
+    record
+        One cleaned record, or a nested RECORD value.
+    columns
+        The schema columns at the same level.
+    prefix
+        The path of the nested record, for the messages.
+
+    Returns
+    -------
+    list[str]
+        One message per problem; empty if the record fits.
+    """
     known = {column["name"] for column in columns}
     problems = [f"unknown field {prefix}{key}" for key in record if key not in known]
 
@@ -28,7 +39,7 @@ def schema_problems(record: dict, columns: list[dict], prefix: str = "") -> list
         name = column["name"]
         value = record.get(name)
         if value is None:
-            if column["mode"] == "REQUIRED":
+            if column.get("mode") == "REQUIRED":
                 problems.append(f"missing REQUIRED field {prefix}{name}")
         elif column["type"] == "RECORD":
             problems += schema_problems(value, column["fields"], f"{prefix}{name}.")
@@ -36,21 +47,24 @@ def schema_problems(record: dict, columns: list[dict], prefix: str = "") -> list
     return problems
 
 
-@pytest.mark.parametrize(("group", "name"), TABLES)
-def test_dummy_records_fit_their_schema(group, name):
-    data = json.loads((DUMMY / group / f"{name}.json").read_text(encoding="utf-8"))
-    schema = json.loads((SCHEMAS / f"{name}.json").read_text(encoding="utf-8"))
+@pytest.mark.parametrize(("group", "file_name"), FILES)
+def test_dummy_records_fit_their_schema(group: str, file_name: str) -> None:
+    """Check every cleaned dummy record against its staging table's schema."""
+    raw = (DUMMY_RAW / group / file_name).read_text(encoding="utf-8")
+    schema = json.loads((SCHEMAS / file_name).read_text(encoding="utf-8"))
 
+    ndjson = main.clean_file(file_name, raw)
     problems = {
         problem
-        for record in transform(name, data)
-        for problem in schema_problems(record, schema)
+        for line in ndjson.splitlines()
+        for problem in schema_problems(json.loads(line), schema)
     }
 
     assert problems == set()
 
 
-def test_schema_problems_finds_a_bad_record():
+def test_schema_problems_finds_a_bad_record() -> None:
+    """Check that the check itself reports both kinds of problem."""
     schema = json.loads((SCHEMAS / "members.json").read_text(encoding="utf-8"))
     record = {"status": "APPROVED", "profile": {"nickname": "Author 1", "age": 30}}
 

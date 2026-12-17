@@ -159,3 +159,17 @@ run "analysis_tag_frequency" {
     error_message = "The tag_frequency view must read the cleaned content view."
   }
 }
+
+run "analysis_top_posts_per_category" {
+  command = plan
+
+  assert {
+    condition     = google_bigquery_table.analysis["top_posts_per_category"].dataset_id == "content_pipeline_test_analysis"
+    error_message = "The top_posts_per_category view must be in the analysis dataset."
+  }
+
+  assert {
+    condition     = strcontains(google_bigquery_table.analysis["top_posts_per_category"].view[0].query, "`test-project.content_pipeline_test_cleaned.blog_posts`")
+    error_message = "The top_posts_per_category view must read the cleaned blog_posts view."
+  }
+}

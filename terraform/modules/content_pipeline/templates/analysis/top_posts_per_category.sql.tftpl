@@ -1,0 +1,32 @@
+-- Question: which 3 blog posts have the most views in each category, and who wrote them?
+-- Terraform fills in the names (templatefile()).
+--
+-- rank_in_category is 1 to 3, most views first; at most 3 rows per category, even with ties.
+-- A post in 2 categories can rank in both. author is NULL when the member is unknown.
+WITH ranked AS (
+  SELECT
+    category,
+    -- ROW_NUMBER, not RANK: ties still get different numbers. On equal views the
+    -- earlier post ranks higher, then the lower ID, so every run gives the same top 3.
+    ROW_NUMBER() OVER (
+      PARTITION BY category
+      ORDER BY p.metrics.views DESC, p.published_date, p.id
+    ) AS rank_in_category,
+    p.title,
+    p.author,
+    p.published_date,
+    p.metrics.views AS views
+  FROM `${project}.${cleaned_dataset}.blog_posts` AS p
+  -- One row per post and category; a post without a category cannot rank in any.
+  CROSS JOIN UNNEST(p.categories) AS category
+)
+
+SELECT
+  category,
+  rank_in_category,
+  title,
+  author,
+  published_date,
+  views
+FROM ranked
+WHERE rank_in_category <= 3

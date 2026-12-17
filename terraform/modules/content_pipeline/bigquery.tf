@@ -56,7 +56,7 @@ resource "google_bigquery_table" "staging" {
 
 # A view stores its query, not data: every query reads the current staging tables.
 resource "google_bigquery_table" "cleaned" {
-  for_each = toset(["articles"])
+  for_each = toset(["articles", "blog_posts"])
 
   dataset_id = google_bigquery_dataset.layer["cleaned"].dataset_id
   project    = var.project_id

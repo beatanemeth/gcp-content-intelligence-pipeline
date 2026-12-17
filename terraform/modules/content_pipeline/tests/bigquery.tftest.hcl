@@ -96,3 +96,20 @@ run "cleaned_articles" {
     error_message = "The articles view must hold the author and the base URL."
   }
 }
+
+run "cleaned_blog_posts" {
+  command = plan
+
+  assert {
+    condition     = google_bigquery_table.cleaned["blog_posts"].dataset_id == "content_pipeline_test_cleaned"
+    error_message = "The blog_posts view must be in the cleaned dataset."
+  }
+
+  assert {
+    condition = alltrue([
+      for t in ["blog_posts", "blog_tags", "blog_categories", "members"] :
+      strcontains(google_bigquery_table.cleaned["blog_posts"].view[0].query, "`test-project.content_pipeline_test_staging.${t}`")
+    ])
+    error_message = "The blog_posts view must read the staging blog_posts, blog_tags, blog_categories and members tables."
+  }
+}

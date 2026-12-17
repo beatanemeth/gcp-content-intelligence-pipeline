@@ -1,0 +1,55 @@
+-- Cleaned blog posts: one row per post, with names instead of IDs.
+-- Terraform fills in the names (templatefile()).
+--
+-- Tags and categories stay lists, each built per post in its own CTE: a post keeps
+-- one row, and a post without tags keeps its row with an empty list.
+-- Not an ARRAY subquery per row: BigQuery cannot de-correlate one that LEFT JOINs a table.
+WITH post_tag AS (
+  SELECT
+    p._id AS post_id,
+    -- LEFT JOIN and COALESCE: an unknown ID is kept as it is, as in the local cleaning.
+    -- ORDER BY position keeps the order of the export.
+    ARRAY_AGG(COALESCE(t.label, tag_id) ORDER BY position) AS tags
+  FROM `${project}.${staging_dataset}.blog_posts` AS p
+  CROSS JOIN UNNEST(p.tagIds) AS tag_id WITH OFFSET AS position
+  LEFT JOIN `${project}.${staging_dataset}.blog_tags` AS t
+    ON t._id = tag_id
+  GROUP BY p._id
+),
+
+post_category AS (
+  SELECT
+    p._id AS post_id,
+    ARRAY_AGG(COALESCE(c.label, category_id) ORDER BY position) AS categories
+  FROM `${project}.${staging_dataset}.blog_posts` AS p
+  CROSS JOIN UNNEST(p.categoryIds) AS category_id WITH OFFSET AS position
+  LEFT JOIN `${project}.${staging_dataset}.blog_categories` AS c
+    ON c._id = category_id
+  GROUP BY p._id
+)
+
+SELECT
+  p._id AS id,
+  p.title,
+  p.excerpt,
+  p.contentText AS content_text,
+  -- Staging keeps the full UTC time; the date is the one in Budapest.
+  DATE(p.firstPublishedDate, 'Europe/Budapest') AS published_date,
+  STRUCT(
+    COALESCE(p.metrics.likes, 0) AS likes,
+    COALESCE(p.metrics.views, 0) AS views
+  ) AS metrics,
+  p.url,
+  -- NULL when the member is unknown, as in the local cleaning.
+  m.profile.nickname AS author,
+  -- A post without tags has no row in post_tag: the empty list, not NULL.
+  COALESCE(pt.tags, []) AS tags,
+  COALESCE(pc.categories, []) AS categories
+FROM `${project}.${staging_dataset}.blog_posts` AS p
+-- LEFT JOIN: a post whose member is unknown keeps its row.
+LEFT JOIN `${project}.${staging_dataset}.members` AS m
+  ON m._id = p.memberId
+LEFT JOIN post_tag AS pt
+  ON pt.post_id = p._id
+LEFT JOIN post_category AS pc
+  ON pc.post_id = p._id

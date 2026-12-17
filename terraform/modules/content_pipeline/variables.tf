@@ -1,3 +1,9 @@
+variable "alert_email" {
+  type        = string
+  description = "The email address that receives the function's error alerts."
+  sensitive   = true
+}
+
 variable "environment" {
   type        = string
   description = "The environment, used in the cloud names, such as dev, test or prod."

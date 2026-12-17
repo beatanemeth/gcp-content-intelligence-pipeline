@@ -24,6 +24,7 @@ override_resource {
 }
 
 variables {
+  alert_email = "alerts@example.com"
   environment = "test"
   project_id  = "test-project"
   region      = "europe-west1"

@@ -1,2 +1,3 @@
 # Copy to terraform.tfvars (git-ignored) and fill in the real values.
-project_id = "your-project-id"
+alert_email = "you@example.com"
+project_id  = "your-project-id"

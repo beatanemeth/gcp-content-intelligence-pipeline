@@ -30,3 +30,17 @@ run "data_bucket" {
     error_message = "The data bucket must move objects to NEARLINE after 30 days."
   }
 }
+
+run "source_bucket" {
+  command = apply
+
+  assert {
+    condition     = can(regex("^content-pipeline-test-source-[0-9a-f]{8}$", google_storage_bucket.source.name))
+    error_message = "The source bucket name must be content-pipeline-<env>-source-<8 hex digits>."
+  }
+
+  assert {
+    condition     = google_storage_bucket.source.public_access_prevention == "enforced"
+    error_message = "The source bucket must never be public."
+  }
+}

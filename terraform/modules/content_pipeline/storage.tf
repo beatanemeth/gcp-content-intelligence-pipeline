@@ -33,3 +33,20 @@ resource "google_storage_bucket" "data" {
     retention_duration_seconds = 0
   }
 }
+
+# The function's zipped code, in its own bucket: IAM is granted per bucket,
+# so the runtime can write data but never code.
+resource "google_storage_bucket" "source" {
+  name     = "${local.name_prefix}-source-${random_id.bucket_suffix.hex}"
+  project  = var.project_id
+  location = var.region
+
+  force_destroy = true
+
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+
+  soft_delete_policy {
+    retention_duration_seconds = 0
+  }
+}

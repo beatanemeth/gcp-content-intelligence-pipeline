@@ -187,3 +187,17 @@ run "analysis_article_text_stats" {
     error_message = "The article_text_stats view must read the cleaned articles view."
   }
 }
+
+run "analysis_engagement_by_category" {
+  command = plan
+
+  assert {
+    condition     = google_bigquery_table.analysis["engagement_by_category"].dataset_id == "content_pipeline_test_analysis"
+    error_message = "The engagement_by_category view must be in the analysis dataset."
+  }
+
+  assert {
+    condition     = strcontains(google_bigquery_table.analysis["engagement_by_category"].view[0].query, "`test-project.content_pipeline_test_cleaned.blog_posts`")
+    error_message = "The engagement_by_category view must read the cleaned blog_posts view."
+  }
+}

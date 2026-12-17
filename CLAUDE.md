@@ -1,178 +1,106 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository. General working rules live in `.claude/rules/`.
+This file provides guidance to Claude Code (claude.ai/code) when working in this repository. General working rules live in `.claude/rules/`.
 
 <br>
 
 ## Project context
 
-- **Purpose:** a portfolio project: a hands-on **Terraform** and **GCP** build. It rebuilds a local Docker and Jupyter project ([Wix Content Intelligence Pipeline](https://github.com/beatanemeth/Wix-Content-Intelligence-Pipeline)) as a cloud data pipeline.
-- **Implementation:** this repository holds the code: Terraform, Python, SQL, shell scripts and CI workflows.
-- **Plan:** every design decision lives in the planning repository ([GitHub](https://github.com/beatanemeth/gcp-content-intelligence-platform_planning); local clone at `../gcp-content-intelligence-platform_planning/`). This repository implements it; it does not re-decide it.
-- **Progress:** `docs/for_AI/progress.md` records the merged branches, the steps done, the deviations from the plan and the next step. Read it at the start of a session.
-
-<br>
-
-## The story
-
-Imagine a company that already runs a GCP platform. This project adds a **new feature** to it: the content pipeline, delivered as a **standalone Terraform module**.
-
-- **Part A: the _platform_ (Team A).**
-  - The shared foundation, applied once and kept. It holds everything that more than one feature uses.
-  - Part A is **never built here**. Part B is built against the values Part A would hand over (`content-demo-sim`, `europe-west1`, `content-demo-sim-tfstate`).
-  - Part B assumes Part A already did these: billing linked to the project, the 10 APIs enabled, the Cloud Storage service agent's `roles/pubsub.publisher`, `Owner` for Team B.
-  - For the real deployment, a `gcloud` script (`scripts/bootstrap.sh`) stands in for Part A.
-- **Part B: the _feature_ (Team B, the maintainer).**
-  - The content **pipeline** as a standalone module, added to Part A without changing it.
-  - It creates everything only the pipeline uses: buckets, the function and its trigger, BigQuery datasets, tables and views, and its own service accounts with their roles.
-  - Both the module (`terraform/modules/content_pipeline/`) and the root module that calls it (`terraform/environments/dev/`) belong to Part B.
-- **Ownership rule:** "Would a second feature need it?" Yes: Part A. No: Part B.
-
-<br>
-
-## Simulation only
-
-No real GCP is used. Every cloud check runs on the laptop, and every simulated result is labelled as simulated.
-
-| Layer     | Simulated with                                 |
-| --------- | ---------------------------------------------- |
-| Terraform | `terraform test` with a mocked Google provider |
-| BigQuery  | `goccy/bigquery-emulator` in Docker            |
-| Python    | pytest with fake cloud clients                 |
-
-One real deployment ran on 2026-10-20 (step 9, part 2) with no change to the module; the results and findings are in `docs/for_AI/progress.md`.
-
-<br>
-
-## Where to find the plan
-
-Paths are relative to the planning repository. `rebuild_plan/` holds the reviewed, final plan; `history/` (`v1_brainstorming/`, `v2_architecture/`, `v3_review_plan/`) holds earlier drafts and does not decide anything.
-
-| File                               | Holds                                                    |
-| ---------------------------------- | -------------------------------------------------------- |
-| `rebuild_plan/README.md`           | The project in short; the list of steps                  |
-| `rebuild_plan/step-0_overview.md`  | The story, the repository layout, naming, tool versions  |
-| `rebuild_plan/step-<n>_<topic>.md` | One step: in plain words, technical details, "Done when" |
+- **Purpose:** a portfolio project: the content intelligence data pipeline, rebuilt with new ideas in **Python** and **SQL** and deployed to **GCP** with **Terraform**, with CI in **GitHub Actions**.
+- **Goals:** `brainstorming/INFO_BOOTSTRAP_<YYYY-MM-DD>.md` (local, git-ignored) are the starting files of the Claude set-up, one per run; the newest holds the current goals. They are the maintainer's own files: read them, never edit them.
+- **Implementation:** this repository holds the code: Python functions, BigQuery SQL, Terraform and GitHub Actions workflows.
+- **Plan:** every design decision lives in [docs/planning/README.md](docs/planning/README.md). This repository implements it; it does not re-decide it.
+- **Progress:** [brainstorming/claude/progress.md](brainstorming/claude/progress.md) records the merged branches, the steps done, the deviations from the plan and the next step. Read it at the start of a session.
+- **A new tool or dependency:** propose its `.claude/settings.json` lines (allow its offline checks, ask before it changes anything, deny what acts outside the repository) and its `.gitignore` lines in the same change. Write them only after the maintainer agrees.
+- **Branches, commits and pull requests:** through `/branch` and `/commit`; the conventions are in `.claude/skills/commit/conventions.md`.
 
 <br>
 
 ## Repository layout
 
-As built; the planned layout is in `rebuild_plan/step-0_overview.md`.
-
-```text
-.
-├── terraform/
-│   ├── modules/content_pipeline/   # Part B: the module
-│   │   ├── main.tf                 # shared names, labels, view lists (locals)
-│   │   ├── storage.tf              # data and source buckets
-│   │   ├── bigquery.tf             # 3 datasets, 6 staging tables, 3 cleaned and 4 analysis views
-│   │   ├── iam.tf                  # 3 service accounts, 8 grants
-│   │   ├── function.tf             # zip, content-transform function, trigger
-│   │   ├── variables.tf, outputs.tf, versions.tf, README.md
-│   │   ├── schemas/                # one JSON schema per staging table
-│   │   ├── templates/cleaned/      # *.sql.tftpl
-│   │   ├── templates/analysis/     # *.sql.tftpl
-│   │   └── tests/                  # *.tftest.hcl, mocked Google provider
-│   └── environments/dev/           # the root module: provider, backend, module call
-├── function/                       # main.py, requirements.txt: the function code
-├── scripts/                        # upload_data.sh, data_checks.sql, bootstrap.sh (Part A stand-in)
-├── tests/
-│   ├── README.md                   # what the simulation proves and where it stops
-│   ├── function/                   # pytest for the function code
-│   └── simulation/                 # check_staging.py, check_views.py (BigQuery emulator)
-├── data/                           # dummy/ committed; raw/ git-ignored
-├── docs/                           # decisions.md; runbook.md (real GCP, run on 2026-10-20); real-run/ (its terminal output)
-│   └── for_AI/progress.md          # build log and deviations
-├── assets/                         # the pipeline and deployment diagrams; real-run/ (Console screenshots)
-└── .github/workflows/              # 3 offline CI workflows
-```
+| Path             | Holds                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| `docs/planning/` | The design of the pipeline and the plan, step by step (`README.md`)                      |
+| `docs/claude/`   | Reference docs for Claude, linked from the rules                                         |
+| `brainstorming/` | The maintainer's local notes; git-ignored. Claude writes only in `brainstorming/claude/` |
+| `.claude/`       | The rules, the skills and the permissions                                                |
+| `.githooks/`     | The Git hooks (merge messages, no commits on `main`) and the local Git set-up            |
 
 <br>
 
-## Commands
+## Documentation
 
-Run from the repository root unless noted. Each step adds its own commands. Cloud-changing commands are never listed here; see "Cloud safety" in `.claude/rules/engineer.md`.
+- [Python standard library](https://docs.python.org/3/library/index.html)
+- [uv](https://docs.astral.sh/uv/)
+- [Ruff](https://docs.astral.sh/ruff/)
+- [Pyright](https://microsoft.github.io/pyright/)
+- [NumPy Style](https://numpydoc.readthedocs.io/en/latest/format.html)
+- [GitHub Actions](https://docs.github.com/actions)
+- [Conventional Commits](https://gist.github.com/qoomon/5dfcdf8eec66a051ecd85625518cfd13)
+- [Conventional Branch](https://conventionalbranch.org/)
 
-### Set-up (step 1)
+### Deployment
 
-```bash
-python3 -m venv .venv              # 3.10 on the laptop; CI and the function use 3.14
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements-dev.txt
-pre-commit install                 # runs the hooks at every git commit
-```
+- [Terraform](https://developer.hashicorp.com/terraform/docs)
+- [Terraform Google provider](https://registry.terraform.io/providers/hashicorp/google/latest/docs)
+- [Terraform Registry: providers](https://registry.terraform.io/browse/providers)
+- [Terraform on GCP: getting started](https://developer.hashicorp.com/terraform/tutorials/gcp-get-started/install-cli)
+- [GCP and Terraform overview](https://docs.cloud.google.com/docs/terraform/terraform-overview)
+- [gcloud CLI reference](https://cloud.google.com/sdk/gcloud/reference)
+- [IAM](https://cloud.google.com/iam/docs)
 
-### Checks
+### Deployment from GitHub Actions
 
-| Command                                                   | Checks                                                               | Step        |
-| --------------------------------------------------------- | -------------------------------------------------------------------- | ----------- |
-| `pre-commit run --all-files`                              | File checks, Terraform, Ruff and ShellCheck hooks; dummy data intact | 1, 2, 3, 5b |
-| `pre-commit run shellcheck --all-files`                   | ShellCheck on `scripts/*.sh` (installed through pip)                 | 5b          |
-| `git check-ignore -v data/raw/test.json terraform.tfvars` | Private files match a `.gitignore` line                              | 1           |
-
-### Terraform checks (steps 2, 4, 5a, 5b, 6, 7)
-
-```bash
-tflint --init --config "$(pwd)/.tflint.hcl"        # once: installs the pinned plugins
-terraform fmt -check -recursive terraform
-
-cd terraform/environments/dev
-terraform init -backend=false && terraform validate   # also validates the module
-
-cd ../../modules/content_pipeline
-terraform init -backend=false && terraform test       # simulated: mocked provider, 6 runs
-
-cd ../../..
-tflint --recursive --config "$(pwd)/.tflint.hcl"     # full path: one config for every folder
-```
-
-### Python checks (steps 3, 4, 5b)
-
-```bash
-pytest                                     # 39 tests; fake clients, no GCP
-ruff check && ruff format --check
-python function/main.py data/dummy .build/ndjson
-wc -l .build/ndjson/*/*.ndjson             # 75, 6, 11, 5, 12 and 5 lines
-```
-
-### Staging and view checks (steps 4, 6, 7)
-
-Simulated with the BigQuery emulator; needs Docker and the NDJSON files from the Python checks.
-
-```bash
-# Terminal 1: creates content_staging at start; stop with Ctrl+C
-docker run --rm -p 9050:9050 ghcr.io/goccy/bigquery-emulator:0.8.1 \
-    --project=content-demo-sim --dataset=content_staging
-
-# Terminal 2
-python tests/simulation/check_staging.py        # every check ok, exit code 0
-python tests/simulation/check_views.py          # after check_staging.py; every check ok, exit code 0
-python tests/simulation/check_views.py --results .build/results-simulated   # also writes 4 CSV files
-```
-
-### Full dataset run (step 8)
-
-The real exports in the git-ignored `data/raw/`; a fresh emulator, so no dummy rows remain.
-
-```bash
-git status --short data/raw                # nothing
-python function/main.py data/raw .build/ndjson   # 6 INFO lines
-wc -l .build/ndjson/*/*.ndjson             # 113, 9, 17, 8, 18 and 8 lines
-python tests/simulation/check_staging.py --counts full
-python tests/simulation/check_views.py --results .build/results-simulated
-```
-
-- **Publishing rule:** only the analysis views' results leave the laptop, labelled as simulated, with author names replaced ("Author 1"). Never the records.
+- [Workflow syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions)
+- [Trigger a workflow](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
+- [Manually run a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+- [Expressions](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions)
+- [Contexts](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts)
+- [Workflow commands](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands)
+- [Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
+- [OpenID Connect reference](https://docs.github.com/en/actions/reference/security/oidc)
+- [Configuring OpenID Connect in Google Cloud Platform](https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/configuring-openid-connect-in-google-cloud-platform)
+- [Logs and artifacts retention](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/remove-workflow-artifacts)
+- [google-github-actions/auth](https://github.com/google-github-actions/auth)
+- [google-github-actions/setup-gcloud](https://github.com/google-github-actions/setup-gcloud)
+- [hashicorp/setup-terraform](https://github.com/hashicorp/setup-terraform)
+- [Terraform CLI environment variables](https://developer.hashicorp.com/terraform/cli/config/environment-variables)
+- [Workload Identity Federation with deployment pipelines](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)
+- [gcloud: workload identity pool providers, update-oidc](https://docs.cloud.google.com/sdk/gcloud/reference/iam/workload-identity-pools/providers/update-oidc)
+- [bq command-line tool reference](https://docs.cloud.google.com/bigquery/docs/reference/bq-cli-reference)
+- [GitHub CLI manual](https://cli.github.com/manual/)
 
 <br>
 
-## Project goals
+## Checks
 
-- **Focus:** _Data Engineering_.
-- **Practice:** puts Google Professional Data Engineer knowledge into practice with _Terraform_ on _GCP_.
-- **SQL:** the transformations and data quality checks.
-- **CI:** _GitHub Actions_ runs `terraform fmt`, `terraform validate`, `terraform test`, TFLint, pytest, Ruff and ShellCheck; no cloud access. Each step adds its own checks.
-- **Scope:** simple but _production-minded_; the maintainer can explain every part.
-- **Method:** built step by step; one step, one branch, one pull request. Each step ends with its "Done when" check.
+Run in the folder that holds `pyproject.toml`. The settings are in `pyproject.toml`.
+
+```bash
+uv run ruff check            # lint rules
+uv run ruff format --check   # formatting, without changing files
+uv run pyright               # type checks
+pytest                       # tests
+```
+
+Run in each Terraform folder (`terraform/envs/<env>/` and `terraform/modules/<app>/`).
+
+```bash
+terraform fmt -check          # formatting, without changing files
+terraform init -backend=false # once: downloads the providers, no state
+terraform validate            # syntax and references
+terraform test                # module tests with mock_provider (modules only)
+```
+
+Run in the repository root. The settings are in `.tflint.hcl`.
+
+```bash
+tflint --recursive --config "$(pwd)/.tflint.hcl"   # Terraform lint rules for every folder
+```
+
+Run in the repository root after changing the files they cover.
+
+```bash
+python3 -m json.tool .claude/settings.json > /dev/null   # settings: valid JSON
+grep -rnP '(\x{2014}.*){3}|^(#|\|).*\x{2014}' --include='*.md' --exclude-dir=brainstorming .   # em dashes in excess or in headings and tables: prints nothing
+```

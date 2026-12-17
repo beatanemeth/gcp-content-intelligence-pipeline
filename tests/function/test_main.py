@@ -5,7 +5,7 @@ import pytest
 
 from main import clean_html, process_folder, to_ndjson, transform, unwrap
 
-DUMMY = Path(__file__).parents[2] / "data" / "dummy"
+DUMMY = Path(__file__).parents[2] / "data" / "dummy_raw"
 
 # The record counts of the dummy data (step 1).
 DUMMY_COUNTS = [

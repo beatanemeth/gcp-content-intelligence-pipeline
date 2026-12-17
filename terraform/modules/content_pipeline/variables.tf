@@ -4,6 +4,22 @@ variable "alert_email" {
   sensitive   = true
 }
 
+variable "article_author" {
+  type        = string
+  description = "The author's name, the same for every article; the export has no author field."
+}
+
+variable "article_base_url" {
+  type        = string
+  description = "The site's address, such as https://example.com; each article's url is this plus its articleLink."
+
+  # articleLink starts with a slash, so a trailing slash would double it.
+  validation {
+    condition     = can(regex("^https://[^/]+$", var.article_base_url))
+    error_message = "The article base URL must start with https:// and have no path or trailing slash, such as https://example.com."
+  }
+}
+
 variable "environment" {
   type        = string
   description = "The environment, used in the cloud names, such as dev, test or prod."

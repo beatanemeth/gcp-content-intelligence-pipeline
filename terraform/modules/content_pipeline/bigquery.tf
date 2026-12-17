@@ -17,6 +17,14 @@ locals {
     "blog_tags",
     "members",
   ])
+
+  # The values templatefile() fills into every view's SQL.
+  sql_placeholders = {
+    article_author   = var.article_author
+    article_base_url = var.article_base_url
+    project          = var.project_id
+    staging_dataset  = google_bigquery_dataset.layer["staging"].dataset_id
+  }
 }
 
 resource "google_bigquery_dataset" "layer" {
@@ -44,4 +52,24 @@ resource "google_bigquery_table" "staging" {
 
   # The default (true) blocks destroy; Part B is destroyed after each deployment.
   deletion_protection = false
+}
+
+# A view stores its query, not data: every query reads the current staging tables.
+resource "google_bigquery_table" "cleaned" {
+  for_each = toset(["articles"])
+
+  dataset_id = google_bigquery_dataset.layer["cleaned"].dataset_id
+  project    = var.project_id
+  table_id   = each.key
+
+  view {
+    query          = templatefile("${path.module}/templates/cleaned/${each.key}.sql.tftpl", local.sql_placeholders)
+    use_legacy_sql = false
+  }
+
+  deletion_protection = false
+
+  # BigQuery checks the SQL when it creates the view; Terraform cannot see the
+  # table names inside it.
+  depends_on = [google_bigquery_table.staging]
 }

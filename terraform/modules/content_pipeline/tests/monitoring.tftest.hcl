@@ -7,10 +7,12 @@ mock_provider "google" {
 mock_provider "time" {}
 
 variables {
-  alert_email = "alerts@example.com"
-  environment = "test"
-  project_id  = "test-project"
-  region      = "europe-west1"
+  alert_email      = "alerts@example.com"
+  article_author   = "Dr. Lorem Ipsum"
+  article_base_url = "https://example.com"
+  environment      = "test"
+  project_id       = "test-project"
+  region           = "europe-west1"
 }
 
 # apply, not plan: the channel name exists only after creation.

@@ -1,0 +1,20 @@
+-- Cleaned articles: one row per article, with its category name.
+-- Terraform fills in the names and the configuration values (templatefile()); jsonencode()
+-- quotes and escapes each value, so a quote in the author's name cannot break the SQL.
+SELECT
+  a._id AS id,
+  a.title,
+  a.lead AS excerpt,
+  -- The function has already removed the HTML.
+  a.articleText AS content_text,
+  -- An unknown or missing category ID becomes Uncategorized, as in the local cleaning.
+  COALESCE(c.title, 'Uncategorized') AS category,
+  a.keywords AS tags,
+  -- Staging keeps the full UTC time; the date is the one in Budapest, where the articles are written.
+  DATE(a._createdDate, 'Europe/Budapest') AS published_date,
+  CONCAT(${jsonencode(article_base_url)}, a.articleLink) AS url,
+  ${jsonencode(article_author)} AS author
+FROM `${project}.${staging_dataset}.articles` AS a
+-- LEFT JOIN: an article whose category is unknown keeps its row.
+LEFT JOIN `${project}.${staging_dataset}.article_categories` AS c
+  ON c._id = a.category

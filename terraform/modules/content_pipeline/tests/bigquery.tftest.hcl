@@ -7,10 +7,12 @@ mock_provider "google" {
 mock_provider "time" {}
 
 variables {
-  alert_email = "alerts@example.com"
-  environment = "test"
-  project_id  = "test-project"
-  region      = "europe-west1"
+  alert_email      = "alerts@example.com"
+  article_author   = "Dr. Lorem Ipsum"
+  article_base_url = "https://example.com"
+  environment      = "test"
+  project_id       = "test-project"
+  region           = "europe-west1"
 }
 
 run "datasets" {
@@ -56,5 +58,41 @@ run "staging_tables" {
       t.schema == file("schemas/${name}.json")
     ])
     error_message = "Every staging table must use schemas/<table>.json."
+  }
+}
+
+run "article_base_url_trailing_slash" {
+  command = plan
+
+  variables {
+    article_base_url = "https://example.com/"
+  }
+
+  expect_failures = [var.article_base_url]
+}
+
+run "cleaned_articles" {
+  command = plan
+
+  assert {
+    condition     = google_bigquery_table.cleaned["articles"].dataset_id == "content_pipeline_test_cleaned"
+    error_message = "The articles view must be in the cleaned dataset."
+  }
+
+  assert {
+    condition = alltrue([
+      for t in ["articles", "article_categories"] :
+      strcontains(google_bigquery_table.cleaned["articles"].view[0].query, "`test-project.content_pipeline_test_staging.${t}`")
+    ])
+    error_message = "The articles view must read the staging articles and article_categories tables."
+  }
+
+  # The configuration values must reach the SQL as quoted literals.
+  assert {
+    condition = alltrue([
+      for v in ["\"Dr. Lorem Ipsum\"", "\"https://example.com\""] :
+      strcontains(google_bigquery_table.cleaned["articles"].view[0].query, v)
+    ])
+    error_message = "The articles view must hold the author and the base URL."
   }
 }

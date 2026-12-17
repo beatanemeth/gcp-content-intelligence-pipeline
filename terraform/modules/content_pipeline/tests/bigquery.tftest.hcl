@@ -173,3 +173,17 @@ run "analysis_top_posts_per_category" {
     error_message = "The top_posts_per_category view must read the cleaned blog_posts view."
   }
 }
+
+run "analysis_article_text_stats" {
+  command = plan
+
+  assert {
+    condition     = google_bigquery_table.analysis["article_text_stats"].dataset_id == "content_pipeline_test_analysis"
+    error_message = "The article_text_stats view must be in the analysis dataset."
+  }
+
+  assert {
+    condition     = strcontains(google_bigquery_table.analysis["article_text_stats"].view[0].query, "`test-project.content_pipeline_test_cleaned.articles`")
+    error_message = "The article_text_stats view must read the cleaned articles view."
+  }
+}

@@ -94,7 +94,7 @@ resource "google_bigquery_table" "content" {
 
 # One view per question, on the cleaned views.
 resource "google_bigquery_table" "analysis" {
-  for_each = toset(["content_per_month"])
+  for_each = toset(["content_per_month", "tag_frequency"])
 
   dataset_id = google_bigquery_dataset.layer["analysis"].dataset_id
   project    = var.project_id

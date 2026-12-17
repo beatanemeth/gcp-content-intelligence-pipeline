@@ -145,3 +145,17 @@ run "analysis_content_per_month" {
     error_message = "The content_per_month view must read the cleaned content view."
   }
 }
+
+run "analysis_tag_frequency" {
+  command = plan
+
+  assert {
+    condition     = google_bigquery_table.analysis["tag_frequency"].dataset_id == "content_pipeline_test_analysis"
+    error_message = "The tag_frequency view must be in the analysis dataset."
+  }
+
+  assert {
+    condition     = strcontains(google_bigquery_table.analysis["tag_frequency"].view[0].query, "`test-project.content_pipeline_test_cleaned.content`")
+    error_message = "The tag_frequency view must read the cleaned content view."
+  }
+}

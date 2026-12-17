@@ -201,3 +201,17 @@ run "analysis_engagement_by_category" {
     error_message = "The engagement_by_category view must read the cleaned blog_posts view."
   }
 }
+
+run "analysis_blog_post_view_velocity" {
+  command = plan
+
+  assert {
+    condition     = google_bigquery_table.analysis["blog_post_view_velocity"].dataset_id == "content_pipeline_test_analysis"
+    error_message = "The blog_post_view_velocity view must be in the analysis dataset."
+  }
+
+  assert {
+    condition     = strcontains(google_bigquery_table.analysis["blog_post_view_velocity"].view[0].query, "`test-project.content_pipeline_test_cleaned.blog_posts`")
+    error_message = "The blog_post_view_velocity view must read the cleaned blog_posts view."
+  }
+}

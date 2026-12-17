@@ -3,6 +3,9 @@ mock_provider "google" {
   source = "./tests/mocks"
 }
 
+# The real time_sleep would wait 120 seconds in every apply run.
+mock_provider "time" {}
+
 # A valid member per account: the provider checks the format, and the test must
 # tell the accounts apart.
 override_resource {

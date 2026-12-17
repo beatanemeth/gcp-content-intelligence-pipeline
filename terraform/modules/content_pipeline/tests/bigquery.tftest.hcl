@@ -3,6 +3,9 @@ mock_provider "google" {
   source = "./tests/mocks"
 }
 
+# The real time_sleep would wait 120 seconds in every apply run.
+mock_provider "time" {}
+
 variables {
   environment = "test"
   project_id  = "test-project"

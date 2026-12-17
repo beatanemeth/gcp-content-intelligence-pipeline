@@ -19,3 +19,36 @@ run "datasets" {
     error_message = "The datasets must be content_pipeline_<env>_ plus staging, cleaned and analysis."
   }
 }
+
+run "staging_tables" {
+  command = plan
+
+  assert {
+    condition = toset([for t in google_bigquery_table.staging : t.table_id]) == toset([
+      "article_categories",
+      "articles",
+      "blog_categories",
+      "blog_posts",
+      "blog_tags",
+      "members",
+    ])
+    error_message = "There must be one staging table per export file."
+  }
+
+  assert {
+    condition = alltrue([
+      for t in google_bigquery_table.staging :
+      t.dataset_id == "content_pipeline_test_staging"
+    ])
+    error_message = "Every staging table must be in the staging dataset."
+  }
+
+  # Each table must read its own schema file, not another table's.
+  assert {
+    condition = alltrue([
+      for name, t in google_bigquery_table.staging :
+      t.schema == file("schemas/${name}.json")
+    ])
+    error_message = "Every staging table must use schemas/<table>.json."
+  }
+}

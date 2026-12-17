@@ -46,3 +46,13 @@ run "source_bucket" {
     error_message = "The source bucket must never be public."
   }
 }
+
+run "outputs" {
+  command = apply
+
+  # The upload script reads this output; the source bucket here would send the raw files to the wrong bucket.
+  assert {
+    condition     = output.data_bucket_name == google_storage_bucket.data.name
+    error_message = "The data_bucket_name output must name the data bucket."
+  }
+}

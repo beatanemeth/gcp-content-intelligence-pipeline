@@ -1,0 +1,26 @@
+-- All content: one row per article or blog post, with the same columns for both.
+-- Terraform fills in the names (templatefile()).
+-- Reads the 2 cleaned views, not staging, so the lookups live in one place.
+--
+-- UNION ALL, not UNION: the 2 sources never share a row, so no duplicate check is needed.
+SELECT
+  'article' AS content_type,
+  a.id,
+  a.title,
+  a.published_date,
+  -- An article has one category; a list gives both types the same column type.
+  [a.category] AS categories,
+  -- An article's keywords serve as its tags.
+  a.tags
+FROM `${project}.${cleaned_dataset}.articles` AS a
+
+UNION ALL
+
+SELECT
+  'blog_post',
+  p.id,
+  p.title,
+  p.published_date,
+  p.categories,
+  p.tags
+FROM `${project}.${cleaned_dataset}.blog_posts` AS p

@@ -113,3 +113,21 @@ run "cleaned_blog_posts" {
     error_message = "The blog_posts view must read the staging blog_posts, blog_tags, blog_categories and members tables."
   }
 }
+
+run "cleaned_content" {
+  command = plan
+
+  assert {
+    condition     = google_bigquery_table.content.dataset_id == "content_pipeline_test_cleaned"
+    error_message = "The content view must be in the cleaned dataset."
+  }
+
+  # The content view reads the cleaned views, not staging.
+  assert {
+    condition = alltrue([
+      for v in ["articles", "blog_posts"] :
+      strcontains(google_bigquery_table.content.view[0].query, "`test-project.content_pipeline_test_cleaned.${v}`")
+    ]) && !strcontains(google_bigquery_table.content.view[0].query, "content_pipeline_test_staging")
+    error_message = "The content view must read the cleaned articles and blog_posts views, not staging."
+  }
+}

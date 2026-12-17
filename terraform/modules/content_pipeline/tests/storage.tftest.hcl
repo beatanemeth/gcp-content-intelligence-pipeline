@@ -1,6 +1,8 @@
 # No real calls to GCP: the mock provider returns fake values.
 # random runs on the laptop and creates nothing in GCP.
-mock_provider "google" {}
+mock_provider "google" {
+  source = "./tests/mocks"
+}
 
 variables {
   environment = "test"

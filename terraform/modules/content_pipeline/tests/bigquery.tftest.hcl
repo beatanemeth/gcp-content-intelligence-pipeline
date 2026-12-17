@@ -1,5 +1,7 @@
 # No real calls to GCP: the mock provider returns fake values.
-mock_provider "google" {}
+mock_provider "google" {
+  source = "./tests/mocks"
+}
 
 variables {
   environment = "test"

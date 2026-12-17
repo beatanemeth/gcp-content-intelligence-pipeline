@@ -131,3 +131,17 @@ run "cleaned_content" {
     error_message = "The content view must read the cleaned articles and blog_posts views, not staging."
   }
 }
+
+run "analysis_content_per_month" {
+  command = plan
+
+  assert {
+    condition     = google_bigquery_table.analysis["content_per_month"].dataset_id == "content_pipeline_test_analysis"
+    error_message = "The content_per_month view must be in the analysis dataset."
+  }
+
+  assert {
+    condition     = strcontains(google_bigquery_table.analysis["content_per_month"].view[0].query, "`test-project.content_pipeline_test_cleaned.content`")
+    error_message = "The content_per_month view must read the cleaned content view."
+  }
+}

@@ -1,0 +1,29 @@
+-- Question: how many items were published each month, per content type, and what is
+-- the running total?
+-- Terraform fills in the names (templatefile()).
+--
+-- publish_month is the first day of the month, from the Budapest date of the cleaned
+-- views; a month without items has no row.
+WITH monthly AS (
+  SELECT
+    content_type,
+    DATE_TRUNC(published_date, MONTH) AS publish_month,
+    COUNT(*) AS items_published
+  FROM `${project}.${cleaned_dataset}.content`
+  -- An item without a date belongs to no month; as a NULL month it would sort first
+  -- and inflate every running total after it.
+  WHERE published_date IS NOT NULL
+  GROUP BY content_type, publish_month
+)
+
+SELECT
+  content_type,
+  publish_month,
+  items_published,
+  -- A window keeps one row per month; GROUP BY would collapse the months into one row.
+  SUM(items_published) OVER (
+    PARTITION BY content_type
+    ORDER BY publish_month
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  ) AS running_total
+FROM monthly

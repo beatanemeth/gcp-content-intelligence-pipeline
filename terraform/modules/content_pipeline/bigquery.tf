@@ -91,3 +91,21 @@ resource "google_bigquery_table" "content" {
 
   depends_on = [google_bigquery_table.cleaned]
 }
+
+# One view per question, on the cleaned views.
+resource "google_bigquery_table" "analysis" {
+  for_each = toset(["content_per_month"])
+
+  dataset_id = google_bigquery_dataset.layer["analysis"].dataset_id
+  project    = var.project_id
+  table_id   = each.key
+
+  view {
+    query          = templatefile("${path.module}/templates/analysis/${each.key}.sql.tftpl", local.sql_placeholders)
+    use_legacy_sql = false
+  }
+
+  deletion_protection = false
+
+  depends_on = [google_bigquery_table.cleaned, google_bigquery_table.content]
+}

@@ -2,7 +2,7 @@
 
 > The commands of one run, in order: deploy the pipeline (Part B) to `dev`, run it on the data, check the result and remove it again. The commands change a real GCP project; run them by hand. Part A must exist first: [platform set-up](runbook_part_a_platform_setup.md).
 >
-> **Runbooks, in order:** [platform set-up](runbook_part_a_platform_setup.md), then [manual deployment](runbook_part_b_deployment.md) or its recorded version (this runbook).
+> **Runbooks, in order:** [platform set-up](runbook_part_a_platform_setup.md), then [manual deployment](runbook_part_b_deployment.md) or its recorded version (this runbook). The deployment from GitHub Actions has its own runbooks in [github_actions/](../github_actions/).
 
 | Part                                               | When                        | Cost                                 |
 | -------------------------------------------------- | --------------------------- | ------------------------------------ |

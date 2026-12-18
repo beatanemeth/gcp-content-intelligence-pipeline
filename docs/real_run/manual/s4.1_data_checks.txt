@@ -1,0 +1,25 @@
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 --dataset_id=YOUR_PROJECT_ID:content_pipeline_dev_staging
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
++-------------------+------------------------+----------+
+|    check_name     |       table_name       | failures |
++-------------------+------------------------+----------+
+| empty_table       | article_categories     |        0 |
+| empty_table       | articles               |        0 |
+| empty_table       | blog_categories        |        0 |
+| empty_table       | blog_posts             |        0 |
+| empty_table       | blog_tags              |        0 |
+| empty_table       | members                |        0 |
+| duplicate_keys    | article_categories     |        0 |
+| duplicate_keys    | articles               |        0 |
+| duplicate_keys    | blog_categories        |        0 |
+| duplicate_keys    | blog_posts             |        0 |
+| duplicate_keys    | blog_tags              |        0 |
+| duplicate_keys    | members                |        0 |
+| orphan_references | articles.category      |        0 |
+| orphan_references | blog_posts.categoryIds |        0 |
+| orphan_references | blog_posts.tagIds      |        0 |
+| orphan_references | blog_posts.memberId    |        0 |
+| missing_titles    | articles               |        0 |
+| missing_titles    | blog_posts             |        0 |
++-------------------+------------------------+----------+

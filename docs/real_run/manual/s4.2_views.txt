@@ -1,0 +1,54 @@
++ for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 --format=csv 'SELECT '\''content_pipeline_dev_cleaned.articles'\'' AS view, COUNT(*) AS row_count FROM content_pipeline_dev_cleaned.articles'
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
+view,row_count
+content_pipeline_dev_cleaned.articles,18
++ for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 --format=csv 'SELECT '\''content_pipeline_dev_cleaned.blog_posts'\'' AS view, COUNT(*) AS row_count FROM content_pipeline_dev_cleaned.blog_posts'
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
+view,row_count
+content_pipeline_dev_cleaned.blog_posts,113
++ for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 --format=csv 'SELECT '\''content_pipeline_dev_cleaned.content'\'' AS view, COUNT(*) AS row_count FROM content_pipeline_dev_cleaned.content'
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
+view,row_count
+content_pipeline_dev_cleaned.content,131
++ for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 --format=csv 'SELECT '\''content_pipeline_dev_analysis.content_per_month'\'' AS view, COUNT(*) AS row_count FROM content_pipeline_dev_analysis.content_per_month'
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
+view,row_count
+content_pipeline_dev_analysis.content_per_month,64
++ for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 --format=csv 'SELECT '\''content_pipeline_dev_analysis.tag_frequency'\'' AS view, COUNT(*) AS row_count FROM content_pipeline_dev_analysis.tag_frequency'
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
+view,row_count
+content_pipeline_dev_analysis.tag_frequency,128
++ for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 --format=csv 'SELECT '\''content_pipeline_dev_analysis.top_posts_per_category'\'' AS view, COUNT(*) AS row_count FROM content_pipeline_dev_analysis.top_posts_per_category'
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
+view,row_count
+content_pipeline_dev_analysis.top_posts_per_category,27
++ for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 --format=csv 'SELECT '\''content_pipeline_dev_analysis.article_text_stats'\'' AS view, COUNT(*) AS row_count FROM content_pipeline_dev_analysis.article_text_stats'
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
+view,row_count
+content_pipeline_dev_analysis.article_text_stats,5
++ for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 --format=csv 'SELECT '\''content_pipeline_dev_analysis.engagement_by_category'\'' AS view, COUNT(*) AS row_count FROM content_pipeline_dev_analysis.engagement_by_category'
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
+view,row_count
+content_pipeline_dev_analysis.engagement_by_category,9
++ for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 --format=csv 'SELECT '\''content_pipeline_dev_analysis.blog_post_view_velocity'\'' AS view, COUNT(*) AS row_count FROM content_pipeline_dev_analysis.blog_post_view_velocity'
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
+view,row_count
+content_pipeline_dev_analysis.blog_post_view_velocity,8

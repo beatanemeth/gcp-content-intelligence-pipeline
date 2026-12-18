@@ -21,14 +21,14 @@ Every design decision lives in the [planning folder](docs/planning/); this repos
 
 ![Content pipeline overview](docs/assets/content_pipeline_overview.png)
 
-| Stage          | Service                                      | What happens                                                                                              |
-| -------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Upload**     | Upload script (laptop)                       | Each group's files go to the data bucket, `raw/<group>/<upload-date>/`; a `_READY` marker last            |
-| **Processing** | Cloud Run function, started by Eventarc      | On the marker: removes the Wix wrapper, cleans HTML, writes NDJSON to `processed/<group>/<upload-date>/`  |
-| **Staging**    | BigQuery `content_pipeline_dev_staging`      | 6 tables with Wix field names and strict schemas; each load replaces its table                           |
-| **Checks**     | The function, then Cloud Monitoring          | The data checks run after the loads; a failure logs an `ERROR`, and the `ERROR` sends an alert email      |
-| **Cleaning**   | BigQuery `content_pipeline_dev_cleaned`      | 3 views (`articles`, `blog_posts`, `content`): renamed, typed, names looked up                            |
-| **Analysis**   | BigQuery `content_pipeline_dev_analysis`     | 6 views: one answer per content question                                                                  |
+| Stage          | Service                                  | What happens                                                                                             |
+| -------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Upload**     | Upload script (laptop)                   | Each group's files go to the data bucket, `raw/<group>/<upload-date>/`; a `_READY` marker last           |
+| **Processing** | Cloud Run function, started by Eventarc  | On the marker: removes the Wix wrapper, cleans HTML, writes NDJSON to `processed/<group>/<upload-date>/` |
+| **Staging**    | BigQuery `content_pipeline_dev_staging`  | 6 tables with Wix field names and strict schemas; each load replaces its table                           |
+| **Checks**     | The function, then Cloud Monitoring      | The data checks run after the loads; a failure logs an `ERROR`, and the `ERROR` sends an alert email     |
+| **Cleaning**   | BigQuery `content_pipeline_dev_cleaned`  | 3 views (`articles`, `blog_posts`, `content`): renamed, typed, names looked up                           |
+| **Analysis**   | BigQuery `content_pipeline_dev_analysis` | 6 views: one answer per content question                                                                 |
 
 ---
 
@@ -47,12 +47,12 @@ Every design decision lives in the [planning folder](docs/planning/); this repos
 
 In production this would be four repositories; here they are folders of one:
 
-| Repository in production | Folder here                           | Holds                                                                   |
-| ------------------------ | ------------------------------------- | ----------------------------------------------------------------------- |
-| **Python code**          | `function/`, `tests/function/`        | The function that unwraps, cleans, loads and checks the exports; tests  |
+| Repository in production | Folder here                           | Holds                                                                                                                              |
+| ------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Python code**          | `function/`, `tests/function/`        | The function that unwraps, cleans, loads and checks the exports; tests                                                             |
 | **Terraform module**     | `terraform/modules/content_pipeline/` | Part B: buckets, BigQuery, service accounts, the function, the alert; [its contract](terraform/modules/content_pipeline/README.md) |
-| **Terraform caller**     | `terraform/envs/dev/`                 | One environment: provider, state backend, the module call               |
-| **Docs**                 | `docs/`                               | The plan: the story, the pipeline and every design decision             |
+| **Terraform caller**     | `terraform/envs/dev/`                 | One environment: provider, state backend, the module call                                                                          |
+| **Docs**                 | `docs/`                               | The plan, the deployment runbooks and the records of a real run                                                                    |
 
 ---
 
@@ -78,7 +78,9 @@ The other folders support all four:
 │   └── dummy_cleaned/              # the expected cleaning result, for the tests
 ├── docs/
 │   ├── assets/                     # the pipeline diagram
-│   └── planning/                   # the story, the pipeline, the cleaning decisions
+│   ├── deployment/manual/          # runbooks: Part A platform set-up, Part B deployment
+│   ├── planning/                   # the story, the pipeline, the cleaning decisions
+│   └── real_run/manual/            # one manual deployment: terminal output and Console screenshots
 ├── function/                       # Python code: main.py, articles.py, data_checks.sql, requirements.txt
 ├── scripts/upload_data.sh          # uploads the exports to the data bucket
 ├── terraform/
@@ -171,3 +173,21 @@ shellcheck bootstrap/*.sh scripts/*.sh   # lints the scripts; runs none of them
 ```
 
 CI runs the same checks on every pull request: [checks.yml](.github/workflows/checks.yml).
+
+<br>
+
+## Deployment
+
+The pipeline deploys by hand, from the terminal. Follow the runbooks of its folder in order.
+
+| Deployment                    | Folder                                             | Part A: the GCP project, once                                              | Part B: the pipeline, every run                                                                                                                                  |
+| ----------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Manual, from the terminal** | [docs/deployment/manual/](docs/deployment/manual/) | [Platform set-up](docs/deployment/manual/runbook_part_a_platform_setup.md) | [Manual deployment](docs/deployment/manual/runbook_part_b_deployment.md) or its [recorded version](docs/deployment/manual/runbook_part_b_deployment_recorded.md) |
+
+**Part A:** the platform set-up runs `bootstrap/bootstrap.sh` once, as a stand-in for Team A.
+
+### Manual, from the terminal
+
+The [manual deployment](docs/deployment/manual/runbook_part_b_deployment.md) deploys the pipeline with Terraform from your laptop, runs it on the data, checks the result and destroys it. The [recorded version](docs/deployment/manual/runbook_part_b_deployment_recorded.md) runs the same steps and saves each command's output to a text file.
+
+**Real run:** the [records of one manual deployment](docs/real_run/manual/) on GCP: the terminal output of each recorded command and the Console screenshots.

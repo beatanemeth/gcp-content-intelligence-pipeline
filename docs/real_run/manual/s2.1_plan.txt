@@ -1,0 +1,1724 @@
++ terraform -chdir=terraform/envs/dev plan -no-color -out=dev.tfplan
+module.content_pipeline.data.archive_file.function: Reading...
+module.content_pipeline.data.archive_file.function: Read complete after 0s [id=eed93d32eb0a8fc904a33de34d361592a2e6b491]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.content_pipeline.google_bigquery_dataset.layer["analysis"] will be created
+  + resource "google_bigquery_dataset" "layer" {
+      + creation_time              = (known after apply)
+      + dataset_id                 = "content_pipeline_dev_analysis"
+      + delete_contents_on_destroy = true
+      + deletion_policy            = "DELETE"
+      + description                = "One view per question, on the cleaned views."
+      + effective_labels           = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                       = (known after apply)
+      + id                         = (known after apply)
+      + is_case_insensitive        = (known after apply)
+      + last_modified_time         = (known after apply)
+      + location                   = "europe-west1"
+      + max_time_travel_hours      = (known after apply)
+      + project                    = "YOUR_PROJECT_ID"
+      + self_link                  = (known after apply)
+      + storage_billing_model      = (known after apply)
+      + terraform_labels           = {
+          + "goog-terraform-provisioned" = "true"
+        }
+
+      + access (known after apply)
+    }
+
+  # module.content_pipeline.google_bigquery_dataset.layer["cleaned"] will be created
+  + resource "google_bigquery_dataset" "layer" {
+      + creation_time              = (known after apply)
+      + dataset_id                 = "content_pipeline_dev_cleaned"
+      + delete_contents_on_destroy = true
+      + deletion_policy            = "DELETE"
+      + description                = "The staging data renamed, typed and joined, as views."
+      + effective_labels           = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                       = (known after apply)
+      + id                         = (known after apply)
+      + is_case_insensitive        = (known after apply)
+      + last_modified_time         = (known after apply)
+      + location                   = "europe-west1"
+      + max_time_travel_hours      = (known after apply)
+      + project                    = "YOUR_PROJECT_ID"
+      + self_link                  = (known after apply)
+      + storage_billing_model      = (known after apply)
+      + terraform_labels           = {
+          + "goog-terraform-provisioned" = "true"
+        }
+
+      + access (known after apply)
+    }
+
+  # module.content_pipeline.google_bigquery_dataset.layer["staging"] will be created
+  + resource "google_bigquery_dataset" "layer" {
+      + creation_time              = (known after apply)
+      + dataset_id                 = "content_pipeline_dev_staging"
+      + delete_contents_on_destroy = true
+      + deletion_policy            = "DELETE"
+      + description                = "The data as delivered: one table per export file, strict schemas."
+      + effective_labels           = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                       = (known after apply)
+      + id                         = (known after apply)
+      + is_case_insensitive        = (known after apply)
+      + last_modified_time         = (known after apply)
+      + location                   = "europe-west1"
+      + max_time_travel_hours      = (known after apply)
+      + project                    = "YOUR_PROJECT_ID"
+      + self_link                  = (known after apply)
+      + storage_billing_model      = (known after apply)
+      + terraform_labels           = {
+          + "goog-terraform-provisioned" = "true"
+        }
+
+      + access (known after apply)
+    }
+
+  # module.content_pipeline.google_bigquery_dataset_iam_member.runtime_staging will be created
+  + resource "google_bigquery_dataset_iam_member" "runtime_staging" {
+      + dataset_id = "content_pipeline_dev_staging"
+      + etag       = (known after apply)
+      + id         = (known after apply)
+      + member     = "serviceAccount:content-pipeline-dev-runtime@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + project    = "YOUR_PROJECT_ID"
+      + role       = "roles/bigquery.dataEditor"
+    }
+
+  # module.content_pipeline.google_bigquery_table.analysis["article_text_stats"] will be created
+  + resource "google_bigquery_table" "analysis" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_analysis"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = (known after apply)
+      + self_link                    = (known after apply)
+      + table_id                     = "article_text_stats"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+
+      + view {
+          + query          = <<-EOT
+                -- Question: how long are the articles on average, per category?
+                -- Terraform fills in the names (templatefile()).
+                --
+                -- avg_word_count: words per article, rounded to 1 decimal.
+                -- avg_reading_minutes: each article's word count / 200 words a minute, rounded up to
+                -- whole minutes, then averaged and rounded to 1 decimal.
+                WITH measured AS (
+                  SELECT
+                    a.category,
+                    -- Words are runs of non-space characters: the text keeps its line breaks, so a
+                    -- split on single spaces would join the words around each break.
+                    ARRAY_LENGTH(REGEXP_EXTRACT_ALL(a.content_text, r'\S+')) AS word_count
+                  FROM `YOUR_PROJECT_ID.content_pipeline_dev_cleaned.articles` AS a
+                )
+                
+                SELECT
+                  category,
+                  COUNT(*) AS articles,
+                  -- AVG skips NULL: an article without text counts in articles but not in the averages.
+                  ROUND(AVG(word_count), 1) AS avg_word_count,
+                  ROUND(AVG(CEIL(word_count / 200)), 1) AS avg_reading_minutes
+                FROM measured
+                GROUP BY category
+            EOT
+          + use_legacy_sql = false
+        }
+    }
+
+  # module.content_pipeline.google_bigquery_table.analysis["blog_post_view_velocity"] will be created
+  + resource "google_bigquery_table" "analysis" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_analysis"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = (known after apply)
+      + self_link                    = (known after apply)
+      + table_id                     = "blog_post_view_velocity"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+
+      + view {
+          + query          = <<-EOT
+                -- Question: how many views per month does a blog post collect, on average, by
+                -- publication year?
+                -- Terraform fills in the names (templatefile()).
+                --
+                -- Each post's views / the months since it was published, counted to today in
+                -- Budapest; then the average per publication year, rounded to 1 decimal. The result
+                -- changes from day to day, as the posts age.
+                WITH paced AS (
+                  SELECT
+                    EXTRACT(YEAR FROM p.published_date) AS publish_year,
+                    p.metrics.views
+                    -- Days / the average month length, not DATE_DIFF(..., MONTH): that counts month
+                    -- boundaries, so a post from 31 January is a month old on 1 February.
+                    -- At least 1 month, so a post from yesterday does not count its views 30 times over.
+                    / GREATEST(DATE_DIFF(CURRENT_DATE('Europe/Budapest'), p.published_date, DAY) / 30.4375, 1)
+                      AS views_per_month
+                  FROM `YOUR_PROJECT_ID.content_pipeline_dev_cleaned.blog_posts` AS p
+                  -- A post without a date has no age and no year.
+                  WHERE p.published_date IS NOT NULL
+                )
+                
+                SELECT
+                  publish_year,
+                  COUNT(*) AS posts,
+                  ROUND(AVG(views_per_month), 1) AS avg_views_per_month
+                FROM paced
+                GROUP BY publish_year
+            EOT
+          + use_legacy_sql = false
+        }
+    }
+
+  # module.content_pipeline.google_bigquery_table.analysis["content_per_month"] will be created
+  + resource "google_bigquery_table" "analysis" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_analysis"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = (known after apply)
+      + self_link                    = (known after apply)
+      + table_id                     = "content_per_month"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+
+      + view {
+          + query          = <<-EOT
+                -- Question: how many items were published each month, per content type, and what is
+                -- the running total?
+                -- Terraform fills in the names (templatefile()).
+                --
+                -- publish_month is the first day of the month, from the Budapest date of the cleaned
+                -- views; a month without items has no row.
+                WITH monthly AS (
+                  SELECT
+                    content_type,
+                    DATE_TRUNC(published_date, MONTH) AS publish_month,
+                    COUNT(*) AS items_published
+                  FROM `YOUR_PROJECT_ID.content_pipeline_dev_cleaned.content`
+                  -- An item without a date belongs to no month; as a NULL month it would sort first
+                  -- and inflate every running total after it.
+                  WHERE published_date IS NOT NULL
+                  GROUP BY content_type, publish_month
+                )
+                
+                SELECT
+                  content_type,
+                  publish_month,
+                  items_published,
+                  -- A window keeps one row per month; GROUP BY would collapse the months into one row.
+                  SUM(items_published) OVER (
+                    PARTITION BY content_type
+                    ORDER BY publish_month
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                  ) AS running_total
+                FROM monthly
+            EOT
+          + use_legacy_sql = false
+        }
+    }
+
+  # module.content_pipeline.google_bigquery_table.analysis["engagement_by_category"] will be created
+  + resource "google_bigquery_table" "analysis" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_analysis"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = (known after apply)
+      + self_link                    = (known after apply)
+      + table_id                     = "engagement_by_category"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+
+      + view {
+          + query          = <<-EOT
+                -- Question: which blog post categories turn views into likes best?
+                -- Terraform fills in the names (templatefile()).
+                --
+                -- likes_per_view is the category's total likes / its total views, rounded to 4 decimals;
+                -- NULL when the category has no views. A post in 2 categories counts in both.
+                SELECT
+                  category,
+                  COUNT(*) AS posts,
+                  SUM(p.metrics.views) AS views,
+                  SUM(p.metrics.likes) AS likes,
+                  -- Totals, not the average of each post's ratio: a post with 2 views and 1 like
+                  -- would otherwise weigh as much as one with 2,000 views.
+                  -- SAFE_DIVIDE returns NULL instead of an error when views is 0.
+                  ROUND(SAFE_DIVIDE(SUM(p.metrics.likes), SUM(p.metrics.views)), 4) AS likes_per_view
+                FROM `YOUR_PROJECT_ID.content_pipeline_dev_cleaned.blog_posts` AS p
+                -- One row per post and category; a post without a category belongs to none.
+                CROSS JOIN UNNEST(p.categories) AS category
+                GROUP BY category
+            EOT
+          + use_legacy_sql = false
+        }
+    }
+
+  # module.content_pipeline.google_bigquery_table.analysis["tag_frequency"] will be created
+  + resource "google_bigquery_table" "analysis" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_analysis"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = (known after apply)
+      + self_link                    = (known after apply)
+      + table_id                     = "tag_frequency"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+
+      + view {
+          + query          = <<-EOT
+                -- Question: which tags are used most, per content type?
+                -- Terraform fills in the names (templatefile()).
+                --
+                -- uses is the number of items that carry the tag; an article's keywords count as its tags.
+                -- Tags are counted as written: "Massa" and "massa" are 2 tags.
+                -- A view keeps no row order, so sort by uses when you query it.
+                SELECT
+                  c.content_type,
+                  tag,
+                  -- DISTINCT: a tag listed twice on one item still counts that item once.
+                  COUNT(DISTINCT c.id) AS uses
+                FROM `YOUR_PROJECT_ID.content_pipeline_dev_cleaned.content` AS c
+                -- One row per item and tag; an item without tags has nothing to count, so it drops out.
+                CROSS JOIN UNNEST(c.tags) AS tag
+                GROUP BY c.content_type, tag
+            EOT
+          + use_legacy_sql = false
+        }
+    }
+
+  # module.content_pipeline.google_bigquery_table.analysis["top_posts_per_category"] will be created
+  + resource "google_bigquery_table" "analysis" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_analysis"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = (known after apply)
+      + self_link                    = (known after apply)
+      + table_id                     = "top_posts_per_category"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+
+      + view {
+          + query          = <<-EOT
+                -- Question: which 3 blog posts have the most views in each category, and who wrote them?
+                -- Terraform fills in the names (templatefile()).
+                --
+                -- rank_in_category is 1 to 3, most views first; at most 3 rows per category, even with ties.
+                -- A post in 2 categories can rank in both. author is NULL when the member is unknown.
+                WITH ranked AS (
+                  SELECT
+                    category,
+                    -- ROW_NUMBER, not RANK: ties still get different numbers. On equal views the
+                    -- earlier post ranks higher, then the lower ID, so every run gives the same top 3.
+                    ROW_NUMBER() OVER (
+                      PARTITION BY category
+                      ORDER BY p.metrics.views DESC, p.published_date, p.id
+                    ) AS rank_in_category,
+                    p.title,
+                    p.author,
+                    p.published_date,
+                    p.metrics.views AS views
+                  FROM `YOUR_PROJECT_ID.content_pipeline_dev_cleaned.blog_posts` AS p
+                  -- One row per post and category; a post without a category cannot rank in any.
+                  CROSS JOIN UNNEST(p.categories) AS category
+                )
+                
+                SELECT
+                  category,
+                  rank_in_category,
+                  title,
+                  author,
+                  published_date,
+                  views
+                FROM ranked
+                WHERE rank_in_category <= 3
+            EOT
+          + use_legacy_sql = false
+        }
+    }
+
+  # module.content_pipeline.google_bigquery_table.cleaned["articles"] will be created
+  + resource "google_bigquery_table" "cleaned" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_cleaned"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = (known after apply)
+      + self_link                    = (known after apply)
+      + table_id                     = "articles"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+
+      + view {
+          + query          = <<-EOT
+                -- Cleaned articles: one row per article, with its category name.
+                -- Terraform fills in the names and the configuration values (templatefile()); jsonencode()
+                -- quotes and escapes each value, so a quote in the author's name cannot break the SQL.
+                SELECT
+                  a._id AS id,
+                  a.title,
+                  a.lead AS excerpt,
+                  -- The function has already removed the HTML.
+                  a.articleText AS content_text,
+                  -- An unknown or missing category ID becomes Uncategorized, as in the local cleaning.
+                  COALESCE(c.title, 'Uncategorized') AS category,
+                  a.keywords AS tags,
+                  -- Staging keeps the full UTC time; the date is the one in Budapest, where the articles are written.
+                  DATE(a._createdDate, 'Europe/Budapest') AS published_date,
+                  CONCAT("https://example.com", a.articleLink) AS url,
+                  "Mara Lindqvist" AS author
+                FROM `YOUR_PROJECT_ID.content_pipeline_dev_staging.articles` AS a
+                -- LEFT JOIN: an article whose category is unknown keeps its row.
+                LEFT JOIN `YOUR_PROJECT_ID.content_pipeline_dev_staging.article_categories` AS c
+                  ON c._id = a.category
+            EOT
+          + use_legacy_sql = false
+        }
+    }
+
+  # module.content_pipeline.google_bigquery_table.cleaned["blog_posts"] will be created
+  + resource "google_bigquery_table" "cleaned" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_cleaned"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = (known after apply)
+      + self_link                    = (known after apply)
+      + table_id                     = "blog_posts"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+
+      + view {
+          + query          = <<-EOT
+                -- Cleaned blog posts: one row per post, with names instead of IDs.
+                -- Terraform fills in the names (templatefile()).
+                --
+                -- Tags and categories stay lists, each built per post in its own CTE: a post keeps
+                -- one row, and a post without tags keeps its row with an empty list.
+                -- Not an ARRAY subquery per row: BigQuery cannot de-correlate one that LEFT JOINs a table.
+                WITH post_tag AS (
+                  SELECT
+                    p._id AS post_id,
+                    -- LEFT JOIN and COALESCE: an unknown ID is kept as it is, as in the local cleaning.
+                    -- ORDER BY position keeps the order of the export.
+                    ARRAY_AGG(COALESCE(t.label, tag_id) ORDER BY position) AS tags
+                  FROM `YOUR_PROJECT_ID.content_pipeline_dev_staging.blog_posts` AS p
+                  CROSS JOIN UNNEST(p.tagIds) AS tag_id WITH OFFSET AS position
+                  LEFT JOIN `YOUR_PROJECT_ID.content_pipeline_dev_staging.blog_tags` AS t
+                    ON t._id = tag_id
+                  GROUP BY p._id
+                ),
+                
+                post_category AS (
+                  SELECT
+                    p._id AS post_id,
+                    ARRAY_AGG(COALESCE(c.label, category_id) ORDER BY position) AS categories
+                  FROM `YOUR_PROJECT_ID.content_pipeline_dev_staging.blog_posts` AS p
+                  CROSS JOIN UNNEST(p.categoryIds) AS category_id WITH OFFSET AS position
+                  LEFT JOIN `YOUR_PROJECT_ID.content_pipeline_dev_staging.blog_categories` AS c
+                    ON c._id = category_id
+                  GROUP BY p._id
+                )
+                
+                SELECT
+                  p._id AS id,
+                  p.title,
+                  p.excerpt,
+                  p.contentText AS content_text,
+                  -- Staging keeps the full UTC time; the date is the one in Budapest.
+                  DATE(p.firstPublishedDate, 'Europe/Budapest') AS published_date,
+                  STRUCT(
+                    COALESCE(p.metrics.likes, 0) AS likes,
+                    COALESCE(p.metrics.views, 0) AS views
+                  ) AS metrics,
+                  p.url,
+                  -- NULL when the member is unknown, as in the local cleaning.
+                  m.profile.nickname AS author,
+                  -- A post without tags has no row in post_tag: the empty list, not NULL.
+                  COALESCE(pt.tags, []) AS tags,
+                  COALESCE(pc.categories, []) AS categories
+                FROM `YOUR_PROJECT_ID.content_pipeline_dev_staging.blog_posts` AS p
+                -- LEFT JOIN: a post whose member is unknown keeps its row.
+                LEFT JOIN `YOUR_PROJECT_ID.content_pipeline_dev_staging.members` AS m
+                  ON m._id = p.memberId
+                LEFT JOIN post_tag AS pt
+                  ON pt.post_id = p._id
+                LEFT JOIN post_category AS pc
+                  ON pc.post_id = p._id
+            EOT
+          + use_legacy_sql = false
+        }
+    }
+
+  # module.content_pipeline.google_bigquery_table.content will be created
+  + resource "google_bigquery_table" "content" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_cleaned"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = (known after apply)
+      + self_link                    = (known after apply)
+      + table_id                     = "content"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+
+      + view {
+          + query          = <<-EOT
+                -- All content: one row per article or blog post, with the same columns for both.
+                -- Terraform fills in the names (templatefile()).
+                -- Reads the 2 cleaned views, not staging, so the lookups live in one place.
+                --
+                -- UNION ALL, not UNION: the 2 sources never share a row, so no duplicate check is needed.
+                SELECT
+                  'article' AS content_type,
+                  a.id,
+                  a.title,
+                  a.published_date,
+                  -- An article has one category; a list gives both types the same column type.
+                  [a.category] AS categories,
+                  -- An article's keywords serve as its tags.
+                  a.tags
+                FROM `YOUR_PROJECT_ID.content_pipeline_dev_cleaned.articles` AS a
+                
+                UNION ALL
+                
+                SELECT
+                  'blog_post',
+                  p.id,
+                  p.title,
+                  p.published_date,
+                  p.categories,
+                  p.tags
+                FROM `YOUR_PROJECT_ID.content_pipeline_dev_cleaned.blog_posts` AS p
+            EOT
+          + use_legacy_sql = false
+        }
+    }
+
+  # module.content_pipeline.google_bigquery_table.staging["article_categories"] will be created
+  + resource "google_bigquery_table" "staging" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_staging"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = jsonencode(
+            [
+              + {
+                  + mode = "REQUIRED"
+                  + name = "_id"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_owner"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_createdDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_updatedDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "title"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "text"
+                  + type = "STRING"
+                },
+            ]
+        )
+      + self_link                    = (known after apply)
+      + table_id                     = "article_categories"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+    }
+
+  # module.content_pipeline.google_bigquery_table.staging["articles"] will be created
+  + resource "google_bigquery_table" "staging" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_staging"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = jsonencode(
+            [
+              + {
+                  + mode = "REQUIRED"
+                  + name = "_id"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_owner"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_createdDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_updatedDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "title"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "lead"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "articleText"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "metaDescription"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "REPEATED"
+                  + name = "keywords"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "articleSlug"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "articleLink"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "knowledgeBaseLink"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "category"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "categorySlug"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "categoryLink"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "picture"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "manualSort"
+                  + type = "STRING"
+                },
+            ]
+        )
+      + self_link                    = (known after apply)
+      + table_id                     = "articles"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+    }
+
+  # module.content_pipeline.google_bigquery_table.staging["blog_categories"] will be created
+  + resource "google_bigquery_table" "staging" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_staging"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = jsonencode(
+            [
+              + {
+                  + mode = "REQUIRED"
+                  + name = "_id"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_updatedDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "label"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "title"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "description"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "slug"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "language"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "postCount"
+                  + type = "INTEGER"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "displayPosition"
+                  + type = "INTEGER"
+                },
+              + {
+                  + mode = "REPEATED"
+                  + name = "translations"
+                  + type = "STRING"
+                },
+            ]
+        )
+      + self_link                    = (known after apply)
+      + table_id                     = "blog_categories"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+    }
+
+  # module.content_pipeline.google_bigquery_table.staging["blog_posts"] will be created
+  + resource "google_bigquery_table" "staging" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_staging"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = jsonencode(
+            [
+              + {
+                  + mode = "REQUIRED"
+                  + name = "_id"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "title"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "excerpt"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "contentText"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "firstPublishedDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "lastPublishedDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "url"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "slug"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "language"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "memberId"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "mostRecentContributorId"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "contentId"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "REPEATED"
+                  + name = "categoryIds"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "REPEATED"
+                  + name = "tagIds"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "REPEATED"
+                  + name = "hashtags"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "REPEATED"
+                  + name = "relatedPostIds"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "REPEATED"
+                  + name = "pricingPlanIds"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "REPEATED"
+                  + name = "translations"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "REPEATED"
+                  + name = "internalCategoryIds"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "REPEATED"
+                  + name = "internalRelatedPostIds"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "featured"
+                  + type = "BOOLEAN"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "pinned"
+                  + type = "BOOLEAN"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "preview"
+                  + type = "BOOLEAN"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "commentingEnabled"
+                  + type = "BOOLEAN"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "hasUnpublishedChanges"
+                  + type = "BOOLEAN"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "customExcerpt"
+                  + type = "BOOLEAN"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "minutesToRead"
+                  + type = "INTEGER"
+                },
+              + {
+                  + fields = [
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "views"
+                          + type = "INTEGER"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "likes"
+                          + type = "INTEGER"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "comments"
+                          + type = "INTEGER"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "totalRatings"
+                          + type = "INTEGER"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "averageRating"
+                          + type = "FLOAT"
+                        },
+                    ]
+                  + mode   = "NULLABLE"
+                  + name   = "metrics"
+                  + type   = "RECORD"
+                },
+              + {
+                  + fields = [
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "views"
+                          + type = "INTEGER"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "likes"
+                          + type = "INTEGER"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "comments"
+                          + type = "INTEGER"
+                        },
+                    ]
+                  + mode   = "NULLABLE"
+                  + name   = "postCountInfo"
+                  + type   = "RECORD"
+                },
+              + {
+                  + fields = [
+                      + {
+                          + fields = [
+                              + {
+                                  + mode = "NULLABLE"
+                                  + name = "image"
+                                  + type = "STRING"
+                                },
+                            ]
+                          + mode   = "NULLABLE"
+                          + name   = "wixMedia"
+                          + type   = "RECORD"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "displayed"
+                          + type = "BOOLEAN"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "custom"
+                          + type = "BOOLEAN"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "altText"
+                          + type = "STRING"
+                        },
+                    ]
+                  + mode   = "NULLABLE"
+                  + name   = "media"
+                  + type   = "RECORD"
+                },
+            ]
+        )
+      + self_link                    = (known after apply)
+      + table_id                     = "blog_posts"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+    }
+
+  # module.content_pipeline.google_bigquery_table.staging["blog_tags"] will be created
+  + resource "google_bigquery_table" "staging" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_staging"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = jsonencode(
+            [
+              + {
+                  + mode = "REQUIRED"
+                  + name = "_id"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_createdDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_updatedDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "label"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "slug"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "language"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "postCount"
+                  + type = "INTEGER"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "publishedPostCount"
+                  + type = "INTEGER"
+                },
+            ]
+        )
+      + self_link                    = (known after apply)
+      + table_id                     = "blog_tags"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+    }
+
+  # module.content_pipeline.google_bigquery_table.staging["members"] will be created
+  + resource "google_bigquery_table" "staging" {
+      + creation_time                = (known after apply)
+      + dataset_id                   = "content_pipeline_dev_staging"
+      + deletion_policy              = "DELETE"
+      + deletion_protection          = false
+      + effective_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + etag                         = (known after apply)
+      + expiration_time              = (known after apply)
+      + generated_schema_columns     = (known after apply)
+      + id                           = (known after apply)
+      + ignore_auto_generated_schema = false
+      + last_modified_time           = (known after apply)
+      + location                     = (known after apply)
+      + max_staleness                = (known after apply)
+      + num_bytes                    = (known after apply)
+      + num_long_term_bytes          = (known after apply)
+      + num_rows                     = (known after apply)
+      + project                      = "YOUR_PROJECT_ID"
+      + schema                       = jsonencode(
+            [
+              + {
+                  + mode = "REQUIRED"
+                  + name = "_id"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_createdDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "_updatedDate"
+                  + type = "TIMESTAMP"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "contactId"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "status"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "privacyStatus"
+                  + type = "STRING"
+                },
+              + {
+                  + mode = "NULLABLE"
+                  + name = "activityStatus"
+                  + type = "STRING"
+                },
+              + {
+                  + fields = [
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "nickname"
+                          + type = "STRING"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "slug"
+                          + type = "STRING"
+                        },
+                      + {
+                          + mode = "NULLABLE"
+                          + name = "title"
+                          + type = "STRING"
+                        },
+                    ]
+                  + mode   = "NULLABLE"
+                  + name   = "profile"
+                  + type   = "RECORD"
+                },
+            ]
+        )
+      + self_link                    = (known after apply)
+      + table_id                     = "members"
+      + terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + type                         = (known after apply)
+    }
+
+  # module.content_pipeline.google_cloud_run_v2_service_iam_member.trigger_invoker will be created
+  + resource "google_cloud_run_v2_service_iam_member" "trigger_invoker" {
+      + etag     = (known after apply)
+      + id       = (known after apply)
+      + location = "europe-west1"
+      + member   = "serviceAccount:content-pipeline-dev-trigger@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + name     = (known after apply)
+      + project  = "YOUR_PROJECT_ID"
+      + role     = "roles/run.invoker"
+    }
+
+  # module.content_pipeline.google_cloudfunctions2_function.processor will be created
+  + resource "google_cloudfunctions2_function" "processor" {
+      + deletion_policy  = "DELETE"
+      + effective_labels = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + environment      = (known after apply)
+      + id               = (known after apply)
+      + location         = "europe-west1"
+      + name             = "content-pipeline-dev-processor"
+      + project          = "YOUR_PROJECT_ID"
+      + state            = (known after apply)
+      + terraform_labels = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + update_time      = (known after apply)
+      + url              = (known after apply)
+
+      + build_config {
+          + build                 = (known after apply)
+          + docker_repository     = (known after apply)
+          + entry_point           = "handle_event"
+          + environment_variables = (known after apply)
+          + runtime               = "python314"
+          + service_account       = (known after apply)
+
+          + automatic_update_policy (known after apply)
+
+          + source {
+              + storage_source {
+                  + bucket     = (known after apply)
+                  + generation = (known after apply)
+                  + object     = "function-85b8db886b7ddbd9f26461d7d11ad64f.zip"
+                }
+            }
+        }
+
+      + event_trigger {
+          + event_type            = "google.cloud.storage.object.v1.finalized"
+          + pubsub_topic          = (known after apply)
+          + retry_policy          = "RETRY_POLICY_RETRY"
+          + service_account_email = "content-pipeline-dev-trigger@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+          + trigger               = (known after apply)
+          + trigger_region        = "europe-west1"
+
+          + event_filters {
+              + attribute = "bucket"
+              + value     = (known after apply)
+                # (1 unchanged attribute hidden)
+            }
+        }
+
+      + service_config {
+          + all_traffic_on_latest_revision   = true
+          + available_cpu                    = (known after apply)
+          + available_memory                 = (known after apply)
+          + direct_vpc_egress                = (known after apply)
+          + environment_variables            = {
+              + "BQ_LOCATION"     = "europe-west1"
+              + "STAGING_DATASET" = "content_pipeline_dev_staging"
+            }
+          + gcf_uri                          = (known after apply)
+          + ingress_settings                 = "ALLOW_INTERNAL_ONLY"
+          + max_instance_count               = 2
+          + max_instance_request_concurrency = (known after apply)
+          + min_instance_count               = 0
+          + service                          = (known after apply)
+          + service_account_email            = "content-pipeline-dev-runtime@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+          + timeout_seconds                  = 300
+          + uri                              = (known after apply)
+        }
+    }
+
+  # module.content_pipeline.google_monitoring_alert_policy.function_error will be created
+  + resource "google_monitoring_alert_policy" "function_error" {
+      + combiner              = "OR"
+      + creation_record       = (known after apply)
+      + deletion_policy       = "DELETE"
+      + display_name          = "content-pipeline-dev function errors"
+      + enabled               = true
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + notification_channels = (known after apply)
+      + project               = "YOUR_PROJECT_ID"
+      + severity              = "ERROR"
+
+      + alert_strategy {
+          + auto_close = "1800s"
+
+          + notification_rate_limit {
+              + period = "300s"
+            }
+        }
+
+      + conditions {
+          + display_name = "An ERROR log from the function"
+          + name         = (known after apply)
+
+          + condition_matched_log {
+              + filter = <<-EOT
+                    resource.type="cloud_run_revision"
+                    resource.labels.service_name="content-pipeline-dev-processor"
+                    severity>=ERROR
+                EOT
+            }
+        }
+
+      + documentation {
+          + content   = "The content pipeline function logged an error. Open Logs Explorer with this policy's filter to see the failed check or load."
+          + mime_type = "text/markdown"
+        }
+    }
+
+  # module.content_pipeline.google_monitoring_notification_channel.email will be created
+  + resource "google_monitoring_notification_channel" "email" {
+      + deletion_policy     = "DELETE"
+      + display_name        = "content-pipeline-dev alert email"
+      + enabled             = true
+      + force_delete        = false
+      + id                  = (known after apply)
+      + labels              = {
+          + "email_address" = (sensitive value)
+        }
+      + name                = (known after apply)
+      + project             = "YOUR_PROJECT_ID"
+      + type                = "email"
+      + verification_status = (known after apply)
+    }
+
+  # module.content_pipeline.google_project_iam_member.build_source_reader will be created
+  + resource "google_project_iam_member" "build_source_reader" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:content-pipeline-dev-build@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + project = "YOUR_PROJECT_ID"
+      + role    = "roles/storage.objectViewer"
+
+      + condition {
+          + description = "Read objects in the function's source buckets only."
+          + expression  = (known after apply)
+          + title       = "content-pipeline-dev-build-source-buckets"
+        }
+    }
+
+  # module.content_pipeline.google_project_iam_member.pipeline["build_artifact_writer"] will be created
+  + resource "google_project_iam_member" "pipeline" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:content-pipeline-dev-build@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + project = "YOUR_PROJECT_ID"
+      + role    = "roles/artifactregistry.writer"
+    }
+
+  # module.content_pipeline.google_project_iam_member.pipeline["build_log_writer"] will be created
+  + resource "google_project_iam_member" "pipeline" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:content-pipeline-dev-build@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + project = "YOUR_PROJECT_ID"
+      + role    = "roles/logging.logWriter"
+    }
+
+  # module.content_pipeline.google_project_iam_member.pipeline["runtime_job_user"] will be created
+  + resource "google_project_iam_member" "pipeline" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:content-pipeline-dev-runtime@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + project = "YOUR_PROJECT_ID"
+      + role    = "roles/bigquery.jobUser"
+    }
+
+  # module.content_pipeline.google_project_iam_member.pipeline["trigger_event_receiver"] will be created
+  + resource "google_project_iam_member" "pipeline" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:content-pipeline-dev-trigger@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + project = "YOUR_PROJECT_ID"
+      + role    = "roles/eventarc.eventReceiver"
+    }
+
+  # module.content_pipeline.google_service_account.pipeline["build"] will be created
+  + resource "google_service_account" "pipeline" {
+      + account_id      = "content-pipeline-dev-build"
+      + deletion_policy = "DELETE"
+      + disabled        = false
+      + display_name    = "Content pipeline: function build (dev)"
+      + email           = "content-pipeline-dev-build@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + id              = (known after apply)
+      + member          = "serviceAccount:content-pipeline-dev-build@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + name            = (known after apply)
+      + project         = "YOUR_PROJECT_ID"
+      + unique_id       = (known after apply)
+    }
+
+  # module.content_pipeline.google_service_account.pipeline["runtime"] will be created
+  + resource "google_service_account" "pipeline" {
+      + account_id      = "content-pipeline-dev-runtime"
+      + deletion_policy = "DELETE"
+      + disabled        = false
+      + display_name    = "Content pipeline: function runtime (dev)"
+      + email           = "content-pipeline-dev-runtime@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + id              = (known after apply)
+      + member          = "serviceAccount:content-pipeline-dev-runtime@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + name            = (known after apply)
+      + project         = "YOUR_PROJECT_ID"
+      + unique_id       = (known after apply)
+    }
+
+  # module.content_pipeline.google_service_account.pipeline["trigger"] will be created
+  + resource "google_service_account" "pipeline" {
+      + account_id      = "content-pipeline-dev-trigger"
+      + deletion_policy = "DELETE"
+      + disabled        = false
+      + display_name    = "Content pipeline: event trigger (dev)"
+      + email           = "content-pipeline-dev-trigger@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + id              = (known after apply)
+      + member          = "serviceAccount:content-pipeline-dev-trigger@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + name            = (known after apply)
+      + project         = "YOUR_PROJECT_ID"
+      + unique_id       = (known after apply)
+    }
+
+  # module.content_pipeline.google_storage_bucket.data will be created
+  + resource "google_storage_bucket" "data" {
+      + deletion_policy             = "DELETE"
+      + effective_labels            = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + force_destroy               = true
+      + id                          = (known after apply)
+      + location                    = "EUROPE-WEST1"
+      + name                        = (known after apply)
+      + project                     = "YOUR_PROJECT_ID"
+      + project_number              = (known after apply)
+      + public_access_prevention    = "enforced"
+      + rpo                         = (known after apply)
+      + self_link                   = (known after apply)
+      + storage_class               = "STANDARD"
+      + terraform_labels            = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + time_created                = (known after apply)
+      + uniform_bucket_level_access = true
+      + updated                     = (known after apply)
+      + url                         = (known after apply)
+
+      + lifecycle_rule {
+          + action {
+              + storage_class = "NEARLINE"
+              + type          = "SetStorageClass"
+            }
+          + condition {
+              + age                    = 30
+              + matches_prefix         = []
+              + matches_storage_class  = [
+                  + "STANDARD",
+                ]
+              + matches_suffix         = []
+              + with_state             = (known after apply)
+                # (3 unchanged attributes hidden)
+            }
+        }
+
+      + soft_delete_policy {
+          + effective_time             = (known after apply)
+          + retention_duration_seconds = 0
+        }
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # module.content_pipeline.google_storage_bucket.source will be created
+  + resource "google_storage_bucket" "source" {
+      + deletion_policy             = "DELETE"
+      + effective_labels            = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + force_destroy               = true
+      + id                          = (known after apply)
+      + location                    = "EUROPE-WEST1"
+      + name                        = (known after apply)
+      + project                     = "YOUR_PROJECT_ID"
+      + project_number              = (known after apply)
+      + public_access_prevention    = "enforced"
+      + rpo                         = (known after apply)
+      + self_link                   = (known after apply)
+      + storage_class               = "STANDARD"
+      + terraform_labels            = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + time_created                = (known after apply)
+      + uniform_bucket_level_access = true
+      + updated                     = (known after apply)
+      + url                         = (known after apply)
+
+      + soft_delete_policy {
+          + effective_time             = (known after apply)
+          + retention_duration_seconds = 0
+        }
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # module.content_pipeline.google_storage_bucket_iam_member.runtime_data will be created
+  + resource "google_storage_bucket_iam_member" "runtime_data" {
+      + bucket = (known after apply)
+      + etag   = (known after apply)
+      + id     = (known after apply)
+      + member = "serviceAccount:content-pipeline-dev-runtime@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+      + role   = "roles/storage.objectUser"
+    }
+
+  # module.content_pipeline.google_storage_bucket_object.function_source will be created
+  + resource "google_storage_bucket_object" "function_source" {
+      + bucket          = (known after apply)
+      + content         = (sensitive value)
+      + content_type    = (known after apply)
+      + crc32c          = (known after apply)
+      + deletion_policy = "DELETE"
+      + generation      = (known after apply)
+      + id              = (known after apply)
+      + kms_key_name    = (known after apply)
+      + md5hash         = (known after apply)
+      + md5hexhash      = (known after apply)
+      + media_link      = (known after apply)
+      + name            = "function-85b8db886b7ddbd9f26461d7d11ad64f.zip"
+      + output_name     = (known after apply)
+      + self_link       = (known after apply)
+      + source          = "./.build/function.zip"
+      + storage_class   = (known after apply)
+    }
+
+  # module.content_pipeline.random_id.bucket_suffix will be created
+  + resource "random_id" "bucket_suffix" {
+      + b64_std     = (known after apply)
+      + b64_url     = (known after apply)
+      + byte_length = 4
+      + dec         = (known after apply)
+      + hex         = (known after apply)
+      + id          = (known after apply)
+    }
+
+  # module.content_pipeline.time_sleep.iam_propagation will be created
+  + resource "time_sleep" "iam_propagation" {
+      + create_duration = "120s"
+      + id              = (known after apply)
+    }
+
+Plan: 37 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + data_bucket_name = (known after apply)
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: dev.tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "dev.tfplan"

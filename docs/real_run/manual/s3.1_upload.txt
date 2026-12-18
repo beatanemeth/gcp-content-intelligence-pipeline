@@ -1,0 +1,25 @@
++ date -u
+Wed Dec 16 01:44:39 PM UTC 2026
++ scripts/upload_data.sh data/raw
+Copying file://data/raw/articles/article_categories.json to gs://content-pipeline-dev-data-YOUR_SUFFIX/raw/articles/2026-12-16/article_categories.json
+Copying file://data/raw/articles/articles.json to gs://content-pipeline-dev-data-YOUR_SUFFIX/raw/articles/2026-12-16/articles.json
+  
+..
+
+Average throughput: 746.5kiB/s
+Copying file://- to gs://content-pipeline-dev-data-YOUR_SUFFIX/raw/articles/2026-12-16/_READY
+  
+.
+Uploaded articles to gs://content-pipeline-dev-data-YOUR_SUFFIX/raw/articles/2026-12-16/
+Copying file://data/raw/blogs/blog_categories.json to gs://content-pipeline-dev-data-YOUR_SUFFIX/raw/blogs/2026-12-16/blog_categories.json
+Copying file://data/raw/blogs/blog_posts.json to gs://content-pipeline-dev-data-YOUR_SUFFIX/raw/blogs/2026-12-16/blog_posts.json
+  
+Copying file://data/raw/blogs/blog_tags.json to gs://content-pipeline-dev-data-YOUR_SUFFIX/raw/blogs/2026-12-16/blog_tags.json
+Copying file://data/raw/blogs/members.json to gs://content-pipeline-dev-data-YOUR_SUFFIX/raw/blogs/2026-12-16/members.json
+..
+
+Average throughput: 5.0MiB/s
+Copying file://- to gs://content-pipeline-dev-data-YOUR_SUFFIX/raw/blogs/2026-12-16/_READY
+  
+..
+Uploaded blogs to gs://content-pipeline-dev-data-YOUR_SUFFIX/raw/blogs/2026-12-16/

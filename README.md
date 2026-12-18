@@ -1,63 +1,45 @@
-# GCP content intelligence platform: implementation
+# Content intelligence platform: data pipeline with GCP deployment
 
-This repository rebuilds a local Docker and Jupyter project, the [Wix Content Intelligence Pipeline](https://github.com/beatanemeth/Wix-Content-Intelligence-Pipeline), as a **cloud data pipeline on GCP**. The pipeline is a **standalone Terraform module** that a company's existing GCP platform can add without changes. The focus is **Data Engineering**.
+This repository rebuilds a local Docker and Jupyter project, the [Wix Content Intelligence Pipeline](https://github.com/beatanemeth/Wix-Content-Intelligence-Pipeline), as a **cloud data pipeline on GCP**. The pipeline is a **standalone Terraform module** that a company's existing GCP platform can add without changing the platform's code. The focus is **Data Engineering**.
 
-Every design decision lives in the [planning repository](https://github.com/beatanemeth/gcp-content-intelligence-platform_planning); this repository implements it.
+Every design decision lives in the [planning folder](docs/planning/); this repository implements it.
 
 > **Authorship note:** Planned by me, implemented with Claude Code. Content by me, wording by Claude.
-
-> **Simulated, then run once on real GCP:** every check runs on the laptop, and every simulated result is labelled as simulated ([tests/README.md](tests/README.md)).
-
-> **Real run:** the details in the [runbook](docs/runbook.md); the steps at a glance in the [diagram](assets/deployment_steps.png); the Console in [screenshots](assets/real-run/); the terminal output in [logs](docs/real-run/).
 
 <br>
 
 ## The story
 
-- **Part A (the platform):** a company already runs a shared GCP platform with the project, billing, the enabled APIs and the Terraform state bucket.
-- **Part B (the feature):** the content pipeline is a new feature on that platform, delivered as a standalone Terraform module.
+- **Part A (the platform):** Team A runs a shared GCP project with billing, a budget, the enabled APIs, the Terraform state bucket and the Cloud Storage event permission. Here, `bootstrap/bootstrap.sh` stands in for it.
+- **Part B (the feature):** Team B adds the content pipeline to that project as a standalone Terraform module, and creates and destroys it as needed.
 - **Ownership rule:** a resource that a second feature would need belongs to Part A; everything else belongs to Part B, which changes nothing in Part A.
-
-The main decisions, with their reasons and costs, are in [docs/decisions.md](docs/decisions.md).
+- **Details:** [the story and Part A's elements](docs/planning/cloud_story.md).
 
 <br>
 
 ## How it works
 
-![Content pipeline overview](assets/content_pipeline_overview.png)
+![Content pipeline overview](docs/assets/content_pipeline_overview.png)
 
-| Stage          | Service                     | What happens                                                                               |
-| -------------- | --------------------------- | ------------------------------------------------------------------------------------------ |
-| **Upload**     | Upload script (laptop)      | The export files go to the data bucket, `raw/<group>/`; a `_READY` marker last             |
-| **Processing** | Cloud Run function          | Started by the marker; removes the Wix wrapper, cleans HTML, writes NDJSON to `processed/` |
-| **Staging**    | BigQuery `content_staging`  | 6 tables, loaded 1:1 from `processed/` with strict schemas                                 |
-| **Cleaning**   | BigQuery `content_cleaned`  | 3 views: names joined in, one row per post or article                                      |
-| **Analysis**   | BigQuery `content_analysis` | 4 views: one answer per content question                                                   |
+| Stage          | Service                                      | What happens                                                                                              |
+| -------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Upload**     | Upload script (laptop)                       | Each group's files go to the data bucket, `raw/<group>/<upload-date>/`; a `_READY` marker last            |
+| **Processing** | Cloud Run function, started by Eventarc      | On the marker: removes the Wix wrapper, cleans HTML, writes NDJSON to `processed/<group>/<upload-date>/`  |
+| **Staging**    | BigQuery `content_pipeline_dev_staging`      | 6 tables with Wix field names and strict schemas; each load replaces its table                           |
+| **Checks**     | The function, then Cloud Monitoring          | The data checks run after the loads; a failure logs an `ERROR`, and the `ERROR` sends an alert email      |
+| **Cleaning**   | BigQuery `content_pipeline_dev_cleaned`      | 3 views (`articles`, `blog_posts`, `content`): renamed, typed, names looked up                            |
+| **Analysis**   | BigQuery `content_pipeline_dev_analysis`     | 6 views: one answer per content question                                                                  |
 
 ---
 
 <br>
 
-- **The upload script:** `scripts/upload_data.sh` uploads each group's files, then its marker. It changes the cloud, so it never runs here.
-- **2 meanings of "raw":** on the laptop, `data/dummy/` (made-up, committed) and `data/raw/` (the real exports, git-ignored); in the data bucket, `raw/` (the uploads) and `processed/` (the function's NDJSON).
-- **The 4 questions:** one analysis view each; the list is in the [module README](terraform/modules/content_pipeline/README.md#analysis-views-the-4-questions).
+- **The upload script:** `scripts/upload_data.sh` uploads each group's files, then its marker. It changes the cloud, so it never runs in CI.
+- **2 meanings of "raw":** on the laptop, `data/dummy_raw/` (made-up, committed) and `data/raw/` (the real exports, git-ignored); in the data bucket, `raw/` (the uploads) and `processed/` (the function's NDJSON), both kept by upload date.
+- **Names:** every cloud name carries the environment, such as `content-pipeline-dev-processor`; the data bucket adds a random suffix.
+- **The 6 questions:** one analysis view each; the list is in [the plan](docs/planning/cloud_pipeline.md#the-6-analysis-views).
 
 <br>
-
-## Real GCP run
-
-**Real GCP, 2026-10-20:** the module deployed to a personal GCP project, ran on the dummy data and the full dataset, and was destroyed.
-
-| Check                             | Result (real GCP)                                                                 |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| `terraform apply`                 | 31 resources; no drift on the second `plan`                                       |
-| Upload, function, BigQuery        | Records = rows for all 6 files; dummy and full dataset                            |
-| Data checks (`data_checks.sql`)   | Full dataset: 113, 9, 17, 8, 18, 8 rows; no duplicates, orphans or missing titles |
-| Analysis views vs. the simulation | The same numbers in all 4 views                                                   |
-| `terraform destroy`               | 31 destroyed; Part A untouched                                                    |
-
-- **3 findings:** a bug in the Part A stand-in script, a Google-side permission delay and 2 output-format differences; none in the module. Details: [tests/README.md](tests/README.md#what-the-real-run-confirmed).
-- **Cost:** covered by the Free Trial credit.
 
 <br>
 
@@ -65,12 +47,12 @@ The main decisions, with their reasons and costs, are in [docs/decisions.md](doc
 
 In production this would be four repositories; here they are folders of one:
 
-| Repository in production | Folder here                           | Holds                                                       |
-| ------------------------ | ------------------------------------- | ----------------------------------------------------------- |
-| **Python code**          | `function/`, `tests/function/`        | The function that unwraps and cleans the exports; its tests |
-| **Terraform module**     | `terraform/modules/content_pipeline/` | Part B: buckets, BigQuery, service accounts, the function   |
-| **Terraform caller**     | `terraform/environments/dev/`         | One environment: provider, state backend, the module call   |
-| **Docs**                 | `docs/`                               | Decisions, the real-GCP runbook, the build log              |
+| Repository in production | Folder here                           | Holds                                                                   |
+| ------------------------ | ------------------------------------- | ----------------------------------------------------------------------- |
+| **Python code**          | `function/`, `tests/function/`        | The function that unwraps, cleans, loads and checks the exports; tests  |
+| **Terraform module**     | `terraform/modules/content_pipeline/` | Part B: buckets, BigQuery, service accounts, the function, the alert; [its contract](terraform/modules/content_pipeline/README.md) |
+| **Terraform caller**     | `terraform/envs/dev/`                 | One environment: provider, state backend, the module call               |
+| **Docs**                 | `docs/`                               | The plan: the story, the pipeline and every design decision             |
 
 ---
 
@@ -78,41 +60,40 @@ In production this would be four repositories; here they are folders of one:
 
 The other folders support all four:
 
-- `scripts/` (upload, data checks, Part A stand-in),
-- `tests/simulation/` (BigQuery emulator checks),
-- `data/dummy/`, `assets/` and
-- `.github/workflows/`.
+- `bootstrap/` (the Part A stand-in),
+- `scripts/` (the upload),
+- `data/` (the dummy exports) and
+- `.github/workflows/` (the checks, with no GCP access).
 
 <br>
 
 ```text
 .
 ├── .claude/                        # Claude Code rules, skills and settings
-├── .github/workflows/              # offline CI: Terraform, Python, shell
-├── assets/                         # the pipeline and deployment diagrams; real-run/: Console screenshots
-├── data/dummy/                     # made-up exports; the real ones stay off the repository
+├── .githooks/                      # merge messages, no commits on main; README: the local Git set-up
+├── .github/workflows/checks.yml    # CI on every pull request, with no GCP access: Python, shell, Terraform
+├── bootstrap/bootstrap.sh          # Part A stand-in: the project, budget, APIs and state bucket
+├── data/
+│   ├── dummy_raw/                  # made-up exports: articles/ and blogs/; the real ones stay off the repository
+│   └── dummy_cleaned/              # the expected cleaning result, for the tests
 ├── docs/
-│   ├── decisions.md                # design decisions, their reasons and costs
-│   ├── runbook.md                  # real GCP deployment, run on 2026-10-20
-│   ├── real-run/                   # the run's terminal output
-│   └── for_AI/progress.md          # build log and deviations from the plan
-├── function/                       # Python code: main.py, requirements.txt
-├── scripts/                        # bootstrap.sh (Part A stand-in), upload_data.sh, data_checks.sql
+│   ├── assets/                     # the pipeline diagram
+│   └── planning/                   # the story, the pipeline, the cleaning decisions
+├── function/                       # Python code: main.py, articles.py, data_checks.sql, requirements.txt
+├── scripts/upload_data.sh          # uploads the exports to the data bucket
 ├── terraform/
-│   ├── environments/dev/           # Terraform caller: provider, backend, module block
+│   ├── envs/dev/                   # Terraform caller: provider, backend, module block; *.example files
 │   └── modules/content_pipeline/   # Terraform module (Part B)
-│       ├── *.tf, README.md         # main, storage, bigquery, iam, function; inputs and outputs
+│       ├── *.tf                    # storage, bigquery, iam, function, monitoring; inputs and outputs
+│       ├── README.md               # the module's contract: inputs, outputs, resources, grants
 │       ├── schemas/                # one JSON schema per staging table
 │       ├── templates/              # cleaned/ and analysis/ view SQL
 │       └── tests/                  # *.tftest.hcl, mocked Google provider
-├── tests/
-│   ├── README.md                   # what the simulation proves and where it stops
-│   ├── function/                   # pytest with fake cloud clients
-│   └── simulation/                 # BigQuery emulator checks
+├── tests/function/                 # pytest with fake Cloud Storage and BigQuery clients
 ├── CLAUDE.md                       # project guide for Claude Code
-├── pyproject.toml                  # pytest and Ruff settings
-├── requirements-dev.txt            # local and CI tools
-├── .pre-commit-config.yaml, .tflint.hcl, .gitignore
+├── pyproject.toml, uv.lock         # Python version, dependencies, Ruff, Pyright and pytest settings
+├── .tflint.hcl, .gitignore
+├── LICENSE
 └── README.md
 ```
 
@@ -120,12 +101,12 @@ The other folders support all four:
 
 ## Main technologies used
 
-- **Infrastructure as code:** Terraform with the Google provider
-- **Cloud services (simulated, then run once on real GCP):** Cloud Storage, Cloud Run functions, Eventarc, BigQuery, IAM
-- **Processing:** Python 3.14, Beautiful Soup, Functions Framework
-- **Quality:** pytest, Ruff, TFLint, ShellCheck, pre-commit
-- **Simulation:** a mocked Google provider for `terraform test`; a local BigQuery emulator in Docker
-- **CI:** GitHub Actions, offline checks only
+- **Infrastructure as code:** Terraform with the Google, archive, random and time providers
+- **Processing:** Python 3.14, Beautiful Soup, Functions Framework, the Cloud Storage and BigQuery client libraries
+- **Data:** BigQuery SQL: staging tables, cleaned and analysis views
+- **Quality:** pytest, Ruff, Pyright, TFLint, ShellCheck
+- **Simulation:** a mocked Google provider for `terraform test`; fake cloud clients for pytest
+- **Tooling and CI:** uv, GitHub Actions
 
 <br>
 
@@ -135,11 +116,11 @@ All commands run on the laptop and need no GCP credentials. Run them from the re
 
 ### Prerequisites
 
+- **uv:** installs Python 3.14 and the locked dependencies
 - **Terraform** 1.16.5
 - **TFLint** 0.64.0
-- **Docker:** runs the BigQuery emulator for the simulated staging and view checks
-- **Python** 3.10 or newer (CI and the function use 3.14)
-- **No GCP account:** nothing in this repository needs credentials
+- **ShellCheck**, for the shell check
+- **No GCP account:** nothing in this section needs credentials
 
 ### Operating system used
 
@@ -148,20 +129,28 @@ All commands run on the laptop and need no GCP credentials. Run them from the re
 ### Set-up
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements-dev.txt
-pre-commit install                            # runs the checks at every git commit
+uv sync                                       # .venv with Python 3.14 and the locked dependencies
+git config core.hooksPath .githooks           # the Git hooks; the full set-up is in .githooks/README.md
 tflint --init --config "$(pwd)/.tflint.hcl"   # installs the pinned TFLint plugins
 ```
+
+### Python checks
+
+```bash
+uv run ruff check            # lint
+uv run ruff format --check   # format
+uv run pyright               # types
+uv run pytest                # the cleaning, the entry point, the loads and the data checks
+```
+
+- **`pytest`:** cleans the dummy exports and compares them with `data/dummy_cleaned/`, checks every cleaned record against its staging schema, and runs the function on fake upload events with fake Cloud Storage and BigQuery clients. Expected: `32 passed`.
 
 ### Terraform checks
 
 ```bash
 terraform fmt -check -recursive terraform
 
-cd terraform/environments/dev
+cd terraform/envs/dev
 terraform init -backend=false   # no state bucket, no login
 terraform validate              # also validates the module it calls
 
@@ -173,43 +162,12 @@ cd ../../..
 tflint --recursive --config "$(pwd)/.tflint.hcl"
 ```
 
-- **`terraform test`:** creates the 2 buckets, the 3 BigQuery datasets, the 6 staging tables, the 3 cleaned views, the 4 analysis views, the 3 service accounts and their 8 grants, and the function with its trigger against a mocked provider, checks their names, settings and scopes, then destroys them. Expected: `6 passed, 0 failed`.
-- **`pre-commit run --all-files`:** runs the general file checks, the Terraform hooks (`fmt`, `validate`, TFLint), the Ruff hooks and ShellCheck in one go.
+- **`terraform test`:** runs `plan` or `apply` on the buckets, the 3 BigQuery datasets with their tables and views, the 3 service accounts and their grants, the function with its trigger and the alert against a mocked provider, and checks their names, settings and scopes. Expected: `20 passed, 0 failed`.
 
-### Python checks
-
-```bash
-pytest                # the cleaning and the entry point on the dummy data
-ruff check            # lint
-ruff format --check   # format
-
-# The cleaning on the laptop: writes 6 NDJSON files to the git-ignored .build/
-python function/main.py data/dummy .build/ndjson
-wc -l .build/ndjson/*/*.ndjson
-```
-
-- **`pytest`:** unwraps and cleans the 6 dummy exports, then checks every cleaned record against its staging schema. Runs `handle_event` on fake upload events with fake Storage and BigQuery clients (simulated). Expected: `39 passed`.
-- **The command line:** expected line counts 75, 6, 11, 5, 12 and 5. A second run gives the same files.
-
-### Staging checks (simulated)
-
-Loads the 6 NDJSON files into a local BigQuery emulator, then runs the data checks. Needs Docker and the NDJSON files from the Python checks.
+### Shell check
 
 ```bash
-# Terminal 1: the emulator, with the content_staging dataset; stop it with Ctrl+C
-docker run --rm -p 9050:9050 ghcr.io/goccy/bigquery-emulator:0.8.1 \
-    --project=content-demo-sim --dataset=content_staging
-
-# Terminal 2
-python tests/simulation/check_staging.py
+shellcheck bootstrap/*.sh scripts/*.sh   # lints the scripts; runs none of them
 ```
 
-### View checks (simulated)
-
-```bash
-# Terminal 2, after check_staging.py
-python tests/simulation/check_views.py
-python tests/simulation/check_views.py --results .build/results-simulated   # also writes each analysis view as CSV
-```
-
-The checks and their expected values: [tests/README.md](tests/README.md).
+CI runs the same checks on every pull request: [checks.yml](.github/workflows/checks.yml).

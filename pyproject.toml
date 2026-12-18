@@ -2,7 +2,7 @@
 
 [project]
 name = "gcp-content-intelligence-pipeline"
-version = "0.1.0"
+version = "0.2.0"
 # The function's runtime version.
 requires-python = ">=3.14"
 dependencies = [

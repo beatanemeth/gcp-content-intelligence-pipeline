@@ -208,7 +208,7 @@ gcloud iam service-accounts add-iam-policy-binding "$DEPLOYER" \
     --member="principalSet://iam.googleapis.com/$POOL_NAME/attribute.repository/$GITHUB_REPO" \
     --condition=None >/dev/null
 
-# The 2 values the workflow needs, as GitHub secrets (docs/deploy_github_actions/runbook_part_a_platform_setup.md, step 1.2).
+# The 2 values the workflow needs, as GitHub secrets (docs/deployment/github_actions/runbook_part_a_platform_setup.md, step 1.2).
 echo "GCP_WORKLOAD_IDENTITY_PROVIDER: $POOL_NAME/providers/$PROVIDER_ID"
 echo "GCP_DEPLOYER: $DEPLOYER"
 # <<< Addition for GitHub Actions: end

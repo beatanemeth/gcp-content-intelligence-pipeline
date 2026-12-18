@@ -1,106 +1,110 @@
-# Only Google is mocked; the archive provider really zips the code.
-mock_provider "google" {}
+# No real calls to GCP: the mock provider returns fake values.
+# archive runs on the laptop: it zips function/ and creates nothing in GCP.
+mock_provider "google" {
+  source = "./tests/mocks"
+}
 
-# Distinct values per account, so a swapped account fails.
+# The real time_sleep would wait 120 seconds in every apply run.
+mock_provider "time" {}
+
+# A distinct ID, email and member per account, so a swapped account fails the test.
 override_resource {
   target = google_service_account.pipeline["build"]
   values = {
-    id     = "projects/content-demo-sim/serviceAccounts/content-build@content-demo-sim.iam.gserviceaccount.com"
-    email  = "content-build@content-demo-sim.iam.gserviceaccount.com"
-    member = "serviceAccount:content-build@content-demo-sim.iam.gserviceaccount.com"
+    id     = "projects/test-project/serviceAccounts/build@test-project.iam.gserviceaccount.com"
+    email  = "build@test-project.iam.gserviceaccount.com"
+    member = "serviceAccount:build@test-project.iam.gserviceaccount.com"
   }
 }
 
 override_resource {
   target = google_service_account.pipeline["trigger"]
   values = {
-    id     = "projects/content-demo-sim/serviceAccounts/content-trigger@content-demo-sim.iam.gserviceaccount.com"
-    email  = "content-trigger@content-demo-sim.iam.gserviceaccount.com"
-    member = "serviceAccount:content-trigger@content-demo-sim.iam.gserviceaccount.com"
+    id     = "projects/test-project/serviceAccounts/trigger@test-project.iam.gserviceaccount.com"
+    email  = "trigger@test-project.iam.gserviceaccount.com"
+    member = "serviceAccount:trigger@test-project.iam.gserviceaccount.com"
   }
 }
 
 override_resource {
   target = google_service_account.pipeline["runtime"]
   values = {
-    id     = "projects/content-demo-sim/serviceAccounts/content-runtime@content-demo-sim.iam.gserviceaccount.com"
-    email  = "content-runtime@content-demo-sim.iam.gserviceaccount.com"
-    member = "serviceAccount:content-runtime@content-demo-sim.iam.gserviceaccount.com"
+    id     = "projects/test-project/serviceAccounts/runtime@test-project.iam.gserviceaccount.com"
+    email  = "runtime@test-project.iam.gserviceaccount.com"
+    member = "serviceAccount:runtime@test-project.iam.gserviceaccount.com"
   }
 }
 
-# Simulated Part A values.
 variables {
-  project_id = "content-demo-sim"
-  region     = "europe-west1"
-
-  # Relative to the module folder, where terraform test runs.
-  function_source_dir = "../../../function"
+  alert_email      = "alerts@example.com"
+  article_author   = "Dr. Lorem Ipsum"
+  article_base_url = "https://example.com"
+  environment      = "test"
+  project_id       = "test-project"
+  region           = "europe-west1"
 }
 
-run "function_and_trigger" {
+# apply, not plan: the bucket names and the account IDs exist only after creation.
+run "function" {
   command = apply
 
   assert {
+    condition     = google_cloudfunctions2_function.processor.name == "content-pipeline-test-processor"
+    error_message = "The function name must be content-pipeline-<env>-processor."
+  }
+
+  assert {
+    condition     = can(regex("^function-[0-9a-f]{32}\\.zip$", google_storage_bucket_object.function_source.name))
+    error_message = "The source object name must hold the zip's MD5, so changed code rebuilds."
+  }
+
+  assert {
     condition = (
-      google_storage_bucket_object.function_source.bucket == "content-demo-sim-content-source" &&
-      google_storage_bucket_object.function_source.name == "function-source-${data.archive_file.function.output_md5}.zip"
+      google_storage_bucket_object.function_source.bucket == google_storage_bucket.source.name &&
+      one(one(one(google_cloudfunctions2_function.processor.build_config).source).storage_source).bucket == google_storage_bucket.source.name
     )
-    error_message = "The zip must be in the source bucket, with its hash in the name."
+    error_message = "The code must come from the source bucket, never the data bucket."
   }
 
   assert {
     condition = (
-      google_cloudfunctions2_function.transform.build_config[0].source[0].storage_source[0].bucket == "content-demo-sim-content-source" &&
-      google_cloudfunctions2_function.transform.build_config[0].source[0].storage_source[0].object == google_storage_bucket_object.function_source.name
+      one(google_cloudfunctions2_function.processor.build_config).service_account == "projects/test-project/serviceAccounts/build@test-project.iam.gserviceaccount.com" &&
+      one(google_cloudfunctions2_function.processor.service_config).service_account_email == "runtime@test-project.iam.gserviceaccount.com" &&
+      one(google_cloudfunctions2_function.processor.event_trigger).service_account_email == "trigger@test-project.iam.gserviceaccount.com"
     )
-    error_message = "The build must read the uploaded zip from the source bucket."
+    error_message = "The build, the function and the trigger must each use their own account."
   }
 
+  # The cost cap and the closed ingress are the function's safety limits.
   assert {
     condition = (
-      google_cloudfunctions2_function.transform.build_config[0].service_account == google_service_account.pipeline["build"].id &&
-      google_cloudfunctions2_function.transform.service_config[0].service_account_email == google_service_account.pipeline["runtime"].email &&
-      google_cloudfunctions2_function.transform.event_trigger[0].service_account_email == google_service_account.pipeline["trigger"].email
+      one(google_cloudfunctions2_function.processor.service_config).max_instance_count == 2 &&
+      one(google_cloudfunctions2_function.processor.service_config).ingress_settings == "ALLOW_INTERNAL_ONLY"
     )
-    error_message = "Build, runtime and trigger must each use their own account (build by id)."
+    error_message = "The function must have at most 2 instances and internal ingress only."
   }
 
   assert {
-    condition     = google_cloudfunctions2_function.transform.service_config[0].ingress_settings == "ALLOW_INTERNAL_ONLY"
-    error_message = "Only internal traffic (Eventarc) may reach the function."
-  }
-
-  assert {
-    condition = google_cloudfunctions2_function.transform.service_config[0].environment_variables == tomap({
-      PROJECT_ID      = "content-demo-sim"
-      STAGING_DATASET = "content_staging"
-      BQ_LOCATION     = "europe-west1"
-    })
-    error_message = "The function needs exactly PROJECT_ID, STAGING_DATASET and BQ_LOCATION."
+    condition = toset([
+      for f in one(google_cloudfunctions2_function.processor.event_trigger).event_filters : "${f.attribute}=${f.value}"
+    ]) == toset(["bucket=${google_storage_bucket.data.name}"])
+    error_message = "The trigger must listen to the data bucket only."
   }
 
   assert {
     condition = (
-      google_cloudfunctions2_function.transform.event_trigger[0].event_type == "google.cloud.storage.object.v1.finalized" &&
-      google_cloudfunctions2_function.transform.event_trigger[0].retry_policy == "RETRY_POLICY_RETRY"
+      one(google_cloudfunctions2_function.processor.service_config).environment_variables["BQ_LOCATION"] == "europe-west1" &&
+      one(google_cloudfunctions2_function.processor.service_config).environment_variables["STAGING_DATASET"] == "content_pipeline_test_staging"
     )
-    error_message = "The trigger must fire on finished uploads, with retries on."
-  }
-
-  assert {
-    condition = [
-      for f in google_cloudfunctions2_function.transform.event_trigger[0].event_filters : "${f.attribute}=${f.value}"
-    ] == ["bucket=content-demo-sim-content-data"]
-    error_message = "The trigger must filter on the data bucket only."
+    error_message = "The function must load into the staging dataset, in its location."
   }
 
   assert {
     condition = (
-      google_cloud_run_v2_service_iam_member.trigger_invoker.name == google_cloudfunctions2_function.transform.service_config[0].service &&
+      google_cloud_run_v2_service_iam_member.trigger_invoker.name == one(google_cloudfunctions2_function.processor.service_config).service &&
       google_cloud_run_v2_service_iam_member.trigger_invoker.role == "roles/run.invoker" &&
-      google_cloud_run_v2_service_iam_member.trigger_invoker.member == google_service_account.pipeline["trigger"].member
+      google_cloud_run_v2_service_iam_member.trigger_invoker.member == "serviceAccount:trigger@test-project.iam.gserviceaccount.com"
     )
-    error_message = "The trigger account needs run.invoker on the function's service."
+    error_message = "Only the trigger account may invoke the function's service."
   }
 }

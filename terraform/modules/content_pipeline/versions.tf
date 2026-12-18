@@ -1,16 +1,23 @@
-# Minimum versions only: the root module that calls this module pins the range.
-# Terraform 1.7 added mock providers, which the simulated tests need.
+# A minimum only: the environment pins the range and the lock file the exact version.
 terraform {
-  required_version = ">= 1.7"
+  required_version = ">= 1.16"
 
   required_providers {
-    google = {
-      source  = "hashicorp/google"
-      version = ">= 8.0"
-    }
     archive = {
       source  = "hashicorp/archive"
-      version = ">= 2.0"
+      version = ">= 2.4"
+    }
+    google = {
+      source  = "hashicorp/google"
+      version = ">= 8.12"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = ">= 3.9"
+    }
+    time = {
+      source  = "hashicorp/time"
+      version = ">= 0.13"
     }
   }
 }

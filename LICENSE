@@ -1,3 +1,13 @@
+Scope: the MIT License below covers the code in this repository. It does not
+cover the following folders and files; all rights to their content are reserved:
+
+- data/
+- docs/
+- .claude/
+- CLAUDE.md
+
+---
+
 MIT License
 
 Copyright (c) 2026 Beáta Németh

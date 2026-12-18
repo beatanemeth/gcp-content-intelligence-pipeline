@@ -1,23 +1,31 @@
-# Private data; only the dummy data is committed
+# Local notes: never committed
+brainstorming/
+notes/
+
+# The real dataset: only the dummy data is committed
 data/raw/
 
-# Project-specific values; the *.example files are committed instead
-terraform.tfvars
-backend.hcl
+# Secrets: only the example file is committed
+.env
+.env.*
+!.env.example
 
-# Terraform working files; the lock file stays committed
-.terraform/
-*.tfstate*
-# The module's lock file comes from terraform test; only the deployment's lock file decides versions
-terraform/modules/content_pipeline/.terraform.lock.hcl
+# Claude Code: personal settings
+.claude/settings.local.json
 
-# Build output
-.build/
-
-# Python generated files
-__pycache__/
+# Python: the virtual environment and generated files
 .venv/
+__pycache__/
+.ruff_cache/
 .pytest_cache/
 
-# Private notes and drafts; never published
-notes/
+# Terraform: local values, working files and state; the *.example files and the environment's lock file stay committed
+*.tfvars
+backend.hcl
+.terraform/
+*.tfstate*
+*.tfplan
+# The function's zip, built by terraform plan
+.build/
+# A module's lock file comes from terraform test; only the environment's lock file decides versions
+terraform/modules/*/.terraform.lock.hcl

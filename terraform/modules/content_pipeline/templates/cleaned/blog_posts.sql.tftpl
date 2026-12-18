@@ -1,37 +1,55 @@
 -- Cleaned blog posts: one row per post, with names instead of IDs.
--- Terraform fills in the project and dataset names (templatefile()).
+-- Terraform fills in the names (templatefile()).
 --
--- Categories and tags stay nested lists (ARRAY of STRUCT), built by one ARRAY
--- subquery each, not by a join in the main FROM:
---   - a post without tags keeps its row, with an empty list;
---   - no GROUP BY is needed to rebuild one row per post;
---   - two lists joined in one FROM would multiply the rows (posts x categories x tags).
+-- Tags and categories stay lists, each built per post in its own CTE: a post keeps
+-- one row, and a post without tags keeps its row with an empty list.
+-- Not an ARRAY subquery per row: BigQuery cannot de-correlate one that LEFT JOINs a table.
+WITH post_tag AS (
+  SELECT
+    p._id AS post_id,
+    -- LEFT JOIN and COALESCE: an unknown ID is kept as it is, as in the local cleaning.
+    -- ORDER BY position keeps the order of the export.
+    ARRAY_AGG(COALESCE(t.label, tag_id) ORDER BY position) AS tags
+  FROM `${project}.${staging_dataset}.blog_posts` AS p
+  CROSS JOIN UNNEST(p.tagIds) AS tag_id WITH OFFSET AS position
+  LEFT JOIN `${project}.${staging_dataset}.blog_tags` AS t
+    ON t._id = tag_id
+  GROUP BY p._id
+),
+
+post_category AS (
+  SELECT
+    p._id AS post_id,
+    ARRAY_AGG(COALESCE(c.label, category_id) ORDER BY position) AS categories
+  FROM `${project}.${staging_dataset}.blog_posts` AS p
+  CROSS JOIN UNNEST(p.categoryIds) AS category_id WITH OFFSET AS position
+  LEFT JOIN `${project}.${staging_dataset}.blog_categories` AS c
+    ON c._id = category_id
+  GROUP BY p._id
+)
+
 SELECT
-  post._id AS id,
-  post.title,
-  post.slug,
-  post.excerpt,
-  post.firstPublishedDate AS first_published_date,
-  post.lastPublishedDate AS last_published_date,
-  post.minutesToRead AS minutes_to_read,
-  member.profile.nickname AS author_nickname,
-  post.metrics.views AS views,
-  post.metrics.likes AS likes,
-  ARRAY(
-    -- label, not title: the full dataset has categories with an empty title but
-    -- a filled label.
-    SELECT AS STRUCT category._id AS id, category.label
-    FROM UNNEST(post.categoryIds) AS category_id
-    JOIN `${project}.${staging_dataset}.blog_categories` AS category
-      ON category._id = category_id
-  ) AS categories,
-  ARRAY(
-    SELECT AS STRUCT tag._id AS id, tag.label
-    FROM UNNEST(post.tagIds) AS tag_id
-    JOIN `${project}.${staging_dataset}.blog_tags` AS tag
-      ON tag._id = tag_id
-  ) AS tags
-FROM `${project}.${staging_dataset}.blog_posts` AS post
--- LEFT JOIN: a post with an unknown author keeps its row, with no nickname.
-LEFT JOIN `${project}.${staging_dataset}.members` AS member
-  ON member._id = post.memberId
+  p._id AS id,
+  p.title,
+  p.excerpt,
+  p.contentText AS content_text,
+  -- Staging keeps the full UTC time; the date is the one in Budapest.
+  DATE(p.firstPublishedDate, 'Europe/Budapest') AS published_date,
+  STRUCT(
+    COALESCE(p.metrics.likes, 0) AS likes,
+    COALESCE(p.metrics.views, 0) AS views
+  ) AS metrics,
+  p.url,
+  -- NULL when the member is unknown, as in the local cleaning.
+  m.profile.nickname AS author,
+  -- A post without tags has no row in post_tag: the empty list, not NULL.
+  COALESCE(pt.tags, []) AS tags,
+  COALESCE(pc.categories, []) AS categories
+FROM `${project}.${staging_dataset}.blog_posts` AS p
+-- LEFT JOIN: a post whose member is unknown keeps its row.
+LEFT JOIN `${project}.${staging_dataset}.members` AS m
+  ON m._id = p.memberId
+LEFT JOIN post_tag AS pt
+  ON pt.post_id = p._id
+LEFT JOIN post_category AS pc
+  ON pc.post_id = p._id

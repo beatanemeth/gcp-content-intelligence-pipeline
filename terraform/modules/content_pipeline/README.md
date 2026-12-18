@@ -4,7 +4,7 @@
 
 Part B of the story: the content pipeline as a standalone Terraform module. It creates only what the pipeline uses and changes nothing in Part A.
 
-**Purpose of this file:** the module's contract. What a caller must provide, what they get back, what the module creates, and what it does not. Design reasoning belongs in `docs/decisions.md`; the code and its tests are the detail.
+**Purpose of this file:** the module's contract. What a caller must provide, what they get back, what the module creates and what it does not. The design reasoning is in the [plan](../../../docs/planning/); the code and its tests are the detail.
 
 <br>
 
@@ -15,16 +15,21 @@ Part B of the story: the content pipeline as a standalone Terraform module. It c
 - **Cloud Storage service agent** holds `roles/pubsub.publisher`.
 - **Team B** holds `Owner` on the project.
 
+`bootstrap/bootstrap.sh` creates all four in this repository.
+
 <br>
 
 ## Inputs and outputs
 
-| Name               | Kind   | Description                                                |
-| ------------------ | ------ | ---------------------------------------------------------- |
-| `project_id`       | Input  | ID of the GCP project that Part A provides                 |
-| `region`           | Input  | Region for every regional resource, such as `europe-west1` |
-| `data_bucket_name` | Output | Name of the data bucket; the upload script reads it        |
-| `function_name`    | Output | Name of the function; filters its logs after an upload     |
+| Name               | Kind   | Description                                                                         |
+| ------------------ | ------ | ----------------------------------------------------------------------------------- |
+| `project_id`       | Input  | ID of the GCP project that Part A provides                                          |
+| `region`           | Input  | Region of every regional resource, such as `europe-west1`                           |
+| `environment`      | Input  | 1 to 5 lowercase letters or digits, such as `dev`; part of every cloud name         |
+| `alert_email`      | Input  | Receives the function's error alerts; sensitive                                     |
+| `article_author`   | Input  | The author of every article; the export has no author field                         |
+| `article_base_url` | Input  | The site's address, such as `https://example.com`, with no path or trailing slash   |
+| `data_bucket_name` | Output | Name of the data bucket, with its random suffix; the upload script reads it         |
 
 No defaults: a missing input stops `plan` at once. No provider block: the caller configures `google`.
 
@@ -32,28 +37,33 @@ No defaults: a missing input stops `plan` at once. No provider block: the caller
 
 ## What it creates
 
-| File          | Creates                                                              |
-| ------------- | -------------------------------------------------------------------- |
-| `storage.tf`  | Data bucket and source bucket                                        |
-| `bigquery.tf` | 3 datasets, 6 staging tables, 3 cleaned views, 4 analysis views      |
-| `iam.tf`      | 3 service accounts (build, trigger, runtime) and their grants        |
-| `function.tf` | The code zip, the `content-transform` function, its Eventarc trigger |
+| File            | Creates                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| `storage.tf`    | Data bucket (old uploads move to NEARLINE after 30 days) and source bucket                  |
+| `bigquery.tf`   | 3 datasets, 6 staging tables, 3 cleaned views, 6 analysis views                             |
+| `iam.tf`        | 3 service accounts (build, trigger, runtime) and their project, bucket and dataset grants  |
+| `function.tf`   | The code zip, the `processor` function, its Eventarc trigger and the trigger's invoker grant |
+| `monitoring.tf` | An email channel and an alert on the function's `ERROR` logs                                |
 
-- **Fixed names:** `<project_id>-content-...` or `content...`. A second copy in the same project would fail.
+- **Names:** every name starts with `content-pipeline-<environment>` (`content_pipeline_<environment>` for datasets); the buckets add a random suffix. A second copy needs another `environment`.
+- **Function limits:** at most 2 instances, internal ingress only, a 300-second timeout.
 - **`destroy` removes everything,** data included.
-
 ---
 
-### Analysis views: the 4 questions
+### Analysis views: the 6 questions
 
-One view in `content_analysis` per question. Each SQL file opens with its question and the exact definition of its metric.
+One view in the analysis dataset per question. Each SQL file opens with its question and the exact definition of its metric.
 
-| View                     | Question                                                                                                | SQL technique       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------- |
-| `content_per_month`      | How much content was published in each calendar month, per content type, and what is the running total? | Running total       |
-| `tag_frequency`          | Which tags and keywords are used most, per content type?                                                | `CROSS JOIN UNNEST` |
-| `top_posts_per_category` | Which 3 posts have the most views in each category, and who wrote them?                                 | Ranking             |
-| `article_text_stats`     | How long are the articles on average, per category?                                                     | Text measure        |
+| View                                                                               | Question                                                                                   | SQL technique                 |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------- |
+| [`content_per_month`](templates/analysis/content_per_month.sql.tftpl)             | How many items were published each month, per content type, and what is the running total? | Running total (`SUM ... OVER`) |
+| [`tag_frequency`](templates/analysis/tag_frequency.sql.tftpl)                     | Which tags are used most, per content type?                                                | `CROSS JOIN UNNEST`           |
+| [`top_posts_per_category`](templates/analysis/top_posts_per_category.sql.tftpl)   | Which 3 blog posts have the most views in each category, and who wrote them?               | Ranking (`ROW_NUMBER`)        |
+| [`article_text_stats`](templates/analysis/article_text_stats.sql.tftpl)           | How long are the articles on average, per category?                                        | Word count (`REGEXP_EXTRACT_ALL`) |
+| [`engagement_by_category`](templates/analysis/engagement_by_category.sql.tftpl)   | Which blog post categories turn views into likes best?                                     | Ratio (`SAFE_DIVIDE`)         |
+| [`blog_post_view_velocity`](templates/analysis/blog_post_view_velocity.sql.tftpl) | How many views per month does a blog post collect, on average, by publication year?        | Date arithmetic (`DATE_DIFF`) |
+
+The questions come from [the plan](../../../docs/planning/cloud_pipeline.md#the-6-analysis-views).
 
 ---
 
@@ -64,15 +74,16 @@ One account per job, no keys. Each role on the smallest scope that works.
 | Account | Role                            | Scope                     | Allows                              |
 | ------- | ------------------------------- | ------------------------- | ----------------------------------- |
 | runtime | `roles/storage.objectUser`      | Data bucket               | Read `raw/`, overwrite `processed/` |
-| runtime | `roles/bigquery.dataEditor`     | `content_staging`         | Replace the staging tables' rows    |
-| runtime | `roles/bigquery.jobUser`        | Project                   | Start load jobs                     |
+| runtime | `roles/bigquery.dataEditor`     | Staging dataset           | Replace the staging tables' rows    |
+| runtime | `roles/bigquery.jobUser`        | Project                   | Start load and query jobs           |
 | trigger | `roles/eventarc.eventReceiver`  | Project                   | Receive events                      |
 | trigger | `roles/run.invoker`             | The function's service    | Call the function                   |
 | build   | `roles/artifactregistry.writer` | Project                   | Push the built image                |
 | build   | `roles/logging.logWriter`       | Project                   | Write the build logs                |
 | build   | `roles/storage.objectViewer`    | Project, with a condition | Read the source code only           |
 
-- **The build condition** (`content-build-code-buckets-only`): Google copies the code into its own buckets (`gcf-v2-sources-...`, `gcf-v2-uploads-...`, `run-sources-...`), which exist only after the first deploy. The condition allows only those prefixes and the source bucket.
+- **The build condition:** Google copies the code into its own `gcf-v2-sources-...` bucket, which exists only after the first deploy. The condition allows only that prefix and the source bucket.
+- **The 2-minute wait:** a `time_sleep` holds the function's build until the project grants take effect.
 - **`*_iam_member` only:** a `*_iam_binding` or `*_iam_policy` would remove access that Team A or another feature has granted.
 
 <br>
@@ -83,12 +94,16 @@ One account per job, no keys. Each role on the smallest scope that works.
 module "content_pipeline" {
   source = "../../modules/content_pipeline"
 
-  project_id = var.project_id
-  region     = var.region
+  alert_email      = var.alert_email
+  article_author   = var.article_author
+  article_base_url = var.article_base_url
+  environment      = "dev"
+  project_id       = var.project_id
+  region           = var.region
 }
 ```
 
-The `dev` root module (`terraform/environments/dev/`) makes this call.
+The `dev` root module (`terraform/envs/dev/`) makes this call.
 
 <br>
 
@@ -99,5 +114,5 @@ The files in `tests/` run the module against a mocked `google` provider; nothing
 ```bash
 cd terraform/modules/content_pipeline
 terraform init -backend=false
-terraform test
+terraform test   # expected: 20 passed, 0 failed
 ```

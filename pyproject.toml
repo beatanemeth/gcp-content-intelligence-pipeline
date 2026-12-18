@@ -1,18 +1,41 @@
-# Tool settings only: the function is deployed as a zip, not installed as a package.
+# Tool settings and dev dependencies: the function is deployed as source, not installed as a package.
+
+[project]
+name = "gcp-content-intelligence-pipeline"
+version = "0.2.0"
+# The function's runtime version.
+requires-python = ">=3.14"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "functions-framework>=3.10.3",
+    "google-cloud-bigquery>=3.47.2",
+    "google-cloud-storage>=3.18.1",
+]
+
+[tool.uv]
+package = false
 
 [tool.pytest]
 testpaths = ["tests"]
-# Tests import main from its own folder, as the function's runtime does.
+# The function's modules import each other by name, as on Cloud Run.
 pythonpath = ["function"]
 
 [tool.ruff]
-# The function's runtime version.
 target-version = "py314"
-# Import sorting treats main as own code, not as a third-party library.
-src = [".", "function"]
-# Docs hold no Python code blocks, and CI skips docs-only changes.
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 # Defaults (E, F), plus import order (I), likely bugs (B) and modern syntax (UP).
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.pyright]
+pythonVersion = "3.14"
+include = ["function", "tests"]
+extraPaths = ["function"]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]

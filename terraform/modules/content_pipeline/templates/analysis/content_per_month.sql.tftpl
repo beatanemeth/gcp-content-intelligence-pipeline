@@ -1,31 +1,26 @@
--- Question: how much content was published in each calendar month (for example,
--- January 2024), per content type, and what is the running total?
+-- Question: how many items were published each month, per content type, and what is
+-- the running total?
+-- Terraform fills in the names (templatefile()).
 --
--- Metric:
---   - publish_month: the first day of the month (DATE), in UTC. Each year's
---     months are separate rows; a month without content has no row.
---   - items_published: blog posts or articles published in that month. Articles
---     have no publish date; their created date stands in (cleaned content view).
---   - running_total: items published in this month and every earlier month, per
---     content type.
---
--- Placeholders: Terraform fills in the project and the cleaned dataset
--- (templatefile()).
+-- publish_month is the first day of the month, from the Budapest date of the cleaned
+-- views; a month without items has no row.
 WITH monthly AS (
   SELECT
-    DATE_TRUNC(DATE(published_at), MONTH) AS publish_month,
     content_type,
+    DATE_TRUNC(published_date, MONTH) AS publish_month,
     COUNT(*) AS items_published
   FROM `${project}.${cleaned_dataset}.content`
-  GROUP BY publish_month, content_type
+  -- An item without a date belongs to no month; as a NULL month it would sort first
+  -- and inflate every running total after it.
+  WHERE published_date IS NOT NULL
+  GROUP BY content_type, publish_month
 )
 
 SELECT
-  publish_month,
   content_type,
+  publish_month,
   items_published,
-  -- A window keeps one row per month and content type; GROUP BY would collapse
-  -- them into one row per content type.
+  -- A window keeps one row per month; GROUP BY would collapse the months into one row.
   SUM(items_published) OVER (
     PARTITION BY content_type
     ORDER BY publish_month

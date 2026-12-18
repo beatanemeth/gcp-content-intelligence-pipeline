@@ -1,0 +1,2237 @@
+2026-12-18T12:21:24.7872478Z ##[group]Run terraform -chdir="$TF_DIR" destroy -auto-approve
+2026-12-18T12:21:24.7873139Z terraform -chdir="$TF_DIR" destroy -auto-approve
+2026-12-18T12:21:24.7873739Z remaining="$(terraform -chdir="$TF_DIR" state list)"
+2026-12-18T12:21:24.7874393Z echo "Resources left in the state: ${remaining:-none}"
+2026-12-18T12:21:24.7874888Z [[ -z "$remaining" ]]
+2026-12-18T12:21:24.7896887Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-18T12:21:24.7897262Z env:
+2026-12-18T12:21:24.7897571Z   PROJECT_ID: ***
+2026-12-18T12:21:24.7897885Z   STATE_BUCKET: ***
+2026-12-18T12:21:24.7898131Z   TF_DIR: terraform/envs/dev
+2026-12-18T12:21:24.7898411Z   TF_IN_AUTOMATION: true
+2026-12-18T12:21:24.7898679Z   TF_INPUT: false
+2026-12-18T12:21:24.7898953Z   TF_VAR_project_id: ***
+2026-12-18T12:21:24.7899237Z   TF_VAR_alert_email: ***
+2026-12-18T12:21:24.7899523Z   TF_VAR_article_author: ***
+2026-12-18T12:21:24.7899859Z   TF_VAR_article_base_url: ***
+2026-12-18T12:21:24.7900600Z   CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE: /home/runner/work/gcp-content-intelligence-pipeline/gcp-content-intelligence-pipeline/gha-creds-b52adb68b6558521.json
+2026-12-18T12:21:24.7901694Z   GOOGLE_APPLICATION_CREDENTIALS: /home/runner/work/gcp-content-intelligence-pipeline/gcp-content-intelligence-pipeline/gha-creds-b52adb68b6558521.json
+2026-12-18T12:21:24.7902884Z   GOOGLE_GHA_CREDS_PATH: /home/runner/work/gcp-content-intelligence-pipeline/gcp-content-intelligence-pipeline/gha-creds-b52adb68b6558521.json
+2026-12-18T12:21:24.7903551Z   CLOUDSDK_CORE_PROJECT: ***
+2026-12-18T12:21:24.7903844Z   CLOUDSDK_PROJECT: ***
+2026-12-18T12:21:24.7904121Z   GCLOUD_PROJECT: ***
+2026-12-18T12:21:24.7904395Z   GCP_PROJECT: ***
+2026-12-18T12:21:24.7904664Z   GOOGLE_CLOUD_PROJECT: ***
+2026-12-18T12:21:24.7905007Z   CLOUDSDK_METRICS_ENVIRONMENT: github-actions-setup-gcloud
+2026-12-18T12:21:24.7905391Z   CLOUDSDK_METRICS_ENVIRONMENT_VERSION: 3.0.1
+2026-12-18T12:21:24.7905698Z ##[endgroup]
+2026-12-18T12:21:26.7995185Z Acquiring state lock. This may take a few moments...
+2026-12-18T12:21:28.9642724Z module.content_pipeline.random_id.bucket_suffix: Refreshing state... [id=-DpH7A]
+2026-12-18T12:21:28.9645033Z module.content_pipeline.data.archive_file.function: Reading...
+2026-12-18T12:21:28.9710559Z module.content_pipeline.data.archive_file.function: Read complete after 0s [id=3f592473ce34a8f88d771a8737834f72aa5f340e]
+2026-12-18T12:21:29.0165318Z module.content_pipeline.google_service_account.pipeline["trigger"]: Refreshing state... [id=projects/***/serviceAccounts/content-pipeline-dev-trigger@***.iam.gserviceaccount.com]
+2026-12-18T12:21:29.0184623Z module.content_pipeline.google_service_account.pipeline["build"]: Refreshing state... [id=projects/***/serviceAccounts/content-pipeline-dev-build@***.iam.gserviceaccount.com]
+2026-12-18T12:21:29.0193403Z module.content_pipeline.google_monitoring_notification_channel.email: Refreshing state... [id=projects/***/notificationChannels/16786738827288902756]
+2026-12-18T12:21:29.0195288Z module.content_pipeline.google_storage_bucket.source: Refreshing state... [id=content-pipeline-dev-source-YOUR_SUFFIX]
+2026-12-18T12:21:29.0197586Z module.content_pipeline.google_service_account.pipeline["runtime"]: Refreshing state... [id=projects/***/serviceAccounts/content-pipeline-dev-runtime@***.iam.gserviceaccount.com]
+2026-12-18T12:21:29.0199335Z module.content_pipeline.google_bigquery_dataset.layer["staging"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_staging]
+2026-12-18T12:21:29.0201004Z module.content_pipeline.google_bigquery_dataset.layer["analysis"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_analysis]
+2026-12-18T12:21:29.0202811Z module.content_pipeline.google_storage_bucket.data: Refreshing state... [id=content-pipeline-dev-data-YOUR_SUFFIX]
+2026-12-18T12:21:29.0204624Z module.content_pipeline.google_bigquery_dataset.layer["cleaned"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_cleaned]
+2026-12-18T12:21:29.6238273Z module.content_pipeline.google_project_iam_member.pipeline["trigger_event_receiver"]: Refreshing state... [id=***/roles/eventarc.eventReceiver/serviceAccount:content-pipeline-dev-trigger@***.iam.gserviceaccount.com]
+2026-12-18T12:21:29.6245879Z module.content_pipeline.google_project_iam_member.pipeline["build_log_writer"]: Refreshing state... [id=***/roles/logging.logWriter/serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com]
+2026-12-18T12:21:29.6248589Z module.content_pipeline.google_project_iam_member.pipeline["build_artifact_writer"]: Refreshing state... [id=***/roles/artifactregistry.writer/serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com]
+2026-12-18T12:21:29.6251539Z module.content_pipeline.google_project_iam_member.pipeline["runtime_job_user"]: Refreshing state... [id=***/roles/bigquery.jobUser/serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com]
+2026-12-18T12:21:29.6877996Z module.content_pipeline.google_project_iam_member.build_source_reader: Refreshing state... [id=***/roles/storage.objectViewer/serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com/content-pipeline-dev-build-source-buckets/Read objects in the function's source buckets only./resource.name.startsWith("projects/_/buckets/gcf-v2-sources-") ||
+2026-12-18T12:21:29.6880604Z resource.name.startsWith("projects/_/buckets/content-pipeline-dev-source-YOUR_SUFFIX/")
+2026-12-18T12:21:29.6881510Z ]
+2026-12-18T12:21:29.6893425Z module.content_pipeline.google_storage_bucket_iam_member.runtime_data: Refreshing state... [id=b/content-pipeline-dev-data-YOUR_SUFFIX/roles/storage.objectUser/serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com]
+2026-12-18T12:21:29.6896508Z module.content_pipeline.google_storage_bucket_object.function_source: Refreshing state... [id=content-pipeline-dev-source-YOUR_SUFFIX-function-16fe2e7d0d5491eaec7c8d08ecb0bdee.zip]
+2026-12-18T12:21:29.8072663Z module.content_pipeline.google_bigquery_dataset_iam_member.runtime_staging: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_staging/roles/bigquery.dataEditor/serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com]
+2026-12-18T12:21:29.8106640Z module.content_pipeline.google_bigquery_table.staging["blog_categories"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_staging/tables/blog_categories]
+2026-12-18T12:21:29.8109088Z module.content_pipeline.google_bigquery_table.staging["articles"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_staging/tables/articles]
+2026-12-18T12:21:29.8523896Z module.content_pipeline.google_bigquery_table.staging["article_categories"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_staging/tables/article_categories]
+2026-12-18T12:21:29.8852555Z module.content_pipeline.google_bigquery_table.staging["blog_tags"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_staging/tables/blog_tags]
+2026-12-18T12:21:29.9563583Z module.content_pipeline.google_bigquery_table.staging["blog_posts"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_staging/tables/blog_posts]
+2026-12-18T12:21:29.9581146Z module.content_pipeline.google_bigquery_table.staging["members"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_staging/tables/members]
+2026-12-18T12:21:29.9617645Z module.content_pipeline.time_sleep.iam_propagation: Refreshing state... [id=2026-12-18T11:57:28Z]
+2026-12-18T12:21:29.9697591Z module.content_pipeline.google_cloudfunctions2_function.processor: Refreshing state... [id=projects/***/locations/europe-west1/functions/content-pipeline-dev-processor]
+2026-12-18T12:21:30.2567806Z module.content_pipeline.google_bigquery_table.cleaned["articles"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_cleaned/tables/articles]
+2026-12-18T12:21:30.2570384Z module.content_pipeline.google_bigquery_table.cleaned["blog_posts"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_cleaned/tables/blog_posts]
+2026-12-18T12:21:30.5289574Z module.content_pipeline.google_bigquery_table.content: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_cleaned/tables/content]
+2026-12-18T12:21:30.7585663Z module.content_pipeline.google_bigquery_table.analysis["top_posts_per_category"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/top_posts_per_category]
+2026-12-18T12:21:30.7599076Z module.content_pipeline.google_bigquery_table.analysis["article_text_stats"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/article_text_stats]
+2026-12-18T12:21:30.7602148Z module.content_pipeline.google_bigquery_table.analysis["tag_frequency"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/tag_frequency]
+2026-12-18T12:21:30.7627765Z module.content_pipeline.google_bigquery_table.analysis["engagement_by_category"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/engagement_by_category]
+2026-12-18T12:21:30.7630676Z module.content_pipeline.google_bigquery_table.analysis["blog_post_view_velocity"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/blog_post_view_velocity]
+2026-12-18T12:21:30.7633207Z module.content_pipeline.google_bigquery_table.analysis["content_per_month"]: Refreshing state... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/content_per_month]
+2026-12-18T12:21:31.3511517Z module.content_pipeline.google_cloud_run_v2_service_iam_member.trigger_invoker: Refreshing state... [id=projects/***/locations/europe-west1/services/content-pipeline-dev-processor/roles/run.invoker/serviceAccount:content-pipeline-dev-trigger@***.iam.gserviceaccount.com]
+2026-12-18T12:21:31.3525708Z module.content_pipeline.google_monitoring_alert_policy.function_error: Refreshing state... [id=projects/***/alertPolicies/9474482802641202194]
+2026-12-18T12:21:32.8390929Z 
+2026-12-18T12:21:32.8404815Z Terraform used the selected providers to generate the following execution
+2026-12-18T12:21:32.8407311Z plan. Resource actions are indicated with the following symbols:
+2026-12-18T12:21:32.8408379Z   - destroy
+2026-12-18T12:21:32.8408809Z 
+2026-12-18T12:21:32.8409159Z Terraform will perform the following actions:
+2026-12-18T12:21:32.8409573Z 
+2026-12-18T12:21:32.8410236Z   # module.content_pipeline.google_bigquery_dataset.layer["analysis"] will be destroyed
+2026-12-18T12:21:32.8411196Z   - resource "google_bigquery_dataset" "layer" {
+2026-12-18T12:21:32.8412173Z       - creation_time                   = 1797594908230 -> null
+2026-12-18T12:21:32.8413174Z       - dataset_id                      = "content_pipeline_dev_analysis" -> null
+2026-12-18T12:21:32.8414579Z       - default_partition_expiration_ms = 0 -> null
+2026-12-18T12:21:32.8415387Z       - default_table_expiration_ms     = 0 -> null
+2026-12-18T12:21:32.8416286Z       - delete_contents_on_destroy      = true -> null
+2026-12-18T12:21:32.8417238Z       - deletion_policy                 = "DELETE" -> null
+2026-12-18T12:21:32.8418393Z       - description                     = "One view per question, on the cleaned views." -> null
+2026-12-18T12:21:32.8419345Z       - effective_labels                = {
+2026-12-18T12:21:32.8420087Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8420737Z         } -> null
+2026-12-18T12:21:32.8421753Z       - etag                            = "Ov5ZXQC2W886jEsnu9yRdQ==" -> null
+2026-12-18T12:21:32.8423309Z       - id                              = "projects/***/datasets/content_pipeline_dev_analysis" -> null
+2026-12-18T12:21:32.8424398Z       - is_case_insensitive             = false -> null
+2026-12-18T12:21:32.8425281Z       - labels                          = {} -> null
+2026-12-18T12:21:32.8426194Z       - last_modified_time              = 1797594908230 -> null
+2026-12-18T12:21:32.8427160Z       - location                        = "europe-west1" -> null
+2026-12-18T12:21:32.8428079Z       - max_time_travel_hours           = "168" -> null
+2026-12-18T12:21:32.8428869Z       - project                         = "***" -> null
+2026-12-18T12:21:32.8429593Z       - resource_tags                   = {} -> null
+2026-12-18T12:21:32.8430916Z       - self_link                       = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_analysis" -> null
+2026-12-18T12:21:32.8431950Z       - terraform_labels                = {
+2026-12-18T12:21:32.8432784Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8433393Z         } -> null
+2026-12-18T12:21:32.8433973Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8434323Z 
+2026-12-18T12:21:32.8434540Z       - access {
+2026-12-18T12:21:32.8435170Z           - role           = "OWNER" -> null
+2026-12-18T12:21:32.8436496Z           - user_by_email  = "***" -> null
+2026-12-18T12:21:32.8437243Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8437804Z         }
+2026-12-18T12:21:32.8438243Z       - access {
+2026-12-18T12:21:32.8438875Z           - role           = "OWNER" -> null
+2026-12-18T12:21:32.8439734Z           - special_group  = "projectOwners" -> null
+2026-12-18T12:21:32.8440530Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8441063Z         }
+2026-12-18T12:21:32.8441480Z       - access {
+2026-12-18T12:21:32.8442279Z           - role           = "READER" -> null
+2026-12-18T12:21:32.8443144Z           - special_group  = "projectReaders" -> null
+2026-12-18T12:21:32.8443956Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8444507Z         }
+2026-12-18T12:21:32.8444932Z       - access {
+2026-12-18T12:21:32.8445540Z           - role           = "WRITER" -> null
+2026-12-18T12:21:32.8446393Z           - special_group  = "projectWriters" -> null
+2026-12-18T12:21:32.8447202Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8447742Z         }
+2026-12-18T12:21:32.8448389Z     }
+2026-12-18T12:21:32.8448599Z 
+2026-12-18T12:21:32.8449301Z   # module.content_pipeline.google_bigquery_dataset.layer["cleaned"] will be destroyed
+2026-12-18T12:21:32.8450409Z   - resource "google_bigquery_dataset" "layer" {
+2026-12-18T12:21:32.8451307Z       - creation_time                   = 1797594908224 -> null
+2026-12-18T12:21:32.8452458Z       - dataset_id                      = "content_pipeline_dev_cleaned" -> null
+2026-12-18T12:21:32.8453493Z       - default_partition_expiration_ms = 0 -> null
+2026-12-18T12:21:32.8454416Z       - default_table_expiration_ms     = 0 -> null
+2026-12-18T12:21:32.8455179Z       - delete_contents_on_destroy      = true -> null
+2026-12-18T12:21:32.8456177Z       - deletion_policy                 = "DELETE" -> null
+2026-12-18T12:21:32.8457406Z       - description                     = "The staging data renamed, typed and joined, as views." -> null
+2026-12-18T12:21:32.8458438Z       - effective_labels                = {
+2026-12-18T12:21:32.8459148Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8459798Z         } -> null
+2026-12-18T12:21:32.8460560Z       - etag                            = "TM5wBFTg2ioqOFHooiE44g==" -> null
+2026-12-18T12:21:32.8461913Z       - id                              = "projects/***/datasets/content_pipeline_dev_cleaned" -> null
+2026-12-18T12:21:32.8463255Z       - is_case_insensitive             = false -> null
+2026-12-18T12:21:32.8464176Z       - labels                          = {} -> null
+2026-12-18T12:21:32.8465091Z       - last_modified_time              = 1797594908224 -> null
+2026-12-18T12:21:32.8466034Z       - location                        = "europe-west1" -> null
+2026-12-18T12:21:32.8466968Z       - max_time_travel_hours           = "168" -> null
+2026-12-18T12:21:32.8467899Z       - project                         = "***" -> null
+2026-12-18T12:21:32.8468747Z       - resource_tags                   = {} -> null
+2026-12-18T12:21:32.8470337Z       - self_link                       = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_cleaned" -> null
+2026-12-18T12:21:32.8471590Z       - terraform_labels                = {
+2026-12-18T12:21:32.8472403Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8473051Z         } -> null
+2026-12-18T12:21:32.8473648Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8474051Z 
+2026-12-18T12:21:32.8474285Z       - access {
+2026-12-18T12:21:32.8474927Z           - role           = "OWNER" -> null
+2026-12-18T12:21:32.8476212Z           - user_by_email  = "***" -> null
+2026-12-18T12:21:32.8477074Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8477621Z         }
+2026-12-18T12:21:32.8478051Z       - access {
+2026-12-18T12:21:32.8478694Z           - role           = "OWNER" -> null
+2026-12-18T12:21:32.8479547Z           - special_group  = "projectOwners" -> null
+2026-12-18T12:21:32.8480331Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8480852Z         }
+2026-12-18T12:21:32.8481270Z       - access {
+2026-12-18T12:21:32.8481907Z           - role           = "READER" -> null
+2026-12-18T12:21:32.8482846Z           - special_group  = "projectReaders" -> null
+2026-12-18T12:21:32.8483653Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8484493Z         }
+2026-12-18T12:21:32.8484910Z       - access {
+2026-12-18T12:21:32.8485548Z           - role           = "WRITER" -> null
+2026-12-18T12:21:32.8486379Z           - special_group  = "projectWriters" -> null
+2026-12-18T12:21:32.8486893Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8487192Z         }
+2026-12-18T12:21:32.8487392Z     }
+2026-12-18T12:21:32.8487515Z 
+2026-12-18T12:21:32.8487887Z   # module.content_pipeline.google_bigquery_dataset.layer["staging"] will be destroyed
+2026-12-18T12:21:32.8488480Z   - resource "google_bigquery_dataset" "layer" {
+2026-12-18T12:21:32.8488978Z       - creation_time                   = 1797594908232 -> null
+2026-12-18T12:21:32.8489650Z       - dataset_id                      = "content_pipeline_dev_staging" -> null
+2026-12-18T12:21:32.8490203Z       - default_partition_expiration_ms = 0 -> null
+2026-12-18T12:21:32.8490698Z       - default_table_expiration_ms     = 0 -> null
+2026-12-18T12:21:32.8491302Z       - delete_contents_on_destroy      = true -> null
+2026-12-18T12:21:32.8491984Z       - deletion_policy                 = "DELETE" -> null
+2026-12-18T12:21:32.8492896Z       - description                     = "The data as delivered: one table per export file, strict schemas." -> null
+2026-12-18T12:21:32.8493507Z       - effective_labels                = {
+2026-12-18T12:21:32.8493928Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8494310Z         } -> null
+2026-12-18T12:21:32.8494757Z       - etag                            = "fvLhsOPL0EBnQ89PHF71NQ==" -> null
+2026-12-18T12:21:32.8495508Z       - id                              = "projects/***/datasets/content_pipeline_dev_staging" -> null
+2026-12-18T12:21:32.8496114Z       - is_case_insensitive             = false -> null
+2026-12-18T12:21:32.8496610Z       - labels                          = {} -> null
+2026-12-18T12:21:32.8497510Z       - last_modified_time              = 1797594921209 -> null
+2026-12-18T12:21:32.8498065Z       - location                        = "europe-west1" -> null
+2026-12-18T12:21:32.8498599Z       - max_time_travel_hours           = "168" -> null
+2026-12-18T12:21:32.8499157Z       - project                         = "***" -> null
+2026-12-18T12:21:32.8499630Z       - resource_tags                   = {} -> null
+2026-12-18T12:21:32.8500514Z       - self_link                       = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_staging" -> null
+2026-12-18T12:21:32.8501235Z       - terraform_labels                = {
+2026-12-18T12:21:32.8501651Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8502140Z         } -> null
+2026-12-18T12:21:32.8502495Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8502715Z 
+2026-12-18T12:21:32.8502858Z       - access {
+2026-12-18T12:21:32.8503219Z           - role           = "OWNER" -> null
+2026-12-18T12:21:32.8503956Z           - user_by_email  = "***" -> null
+2026-12-18T12:21:32.8504372Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8504681Z         }
+2026-12-18T12:21:32.8504939Z       - access {
+2026-12-18T12:21:32.8505304Z           - role           = "OWNER" -> null
+2026-12-18T12:21:32.8505759Z           - special_group  = "projectOwners" -> null
+2026-12-18T12:21:32.8506383Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8506694Z         }
+2026-12-18T12:21:32.8506950Z       - access {
+2026-12-18T12:21:32.8507315Z           - role           = "READER" -> null
+2026-12-18T12:21:32.8507782Z           - special_group  = "projectReaders" -> null
+2026-12-18T12:21:32.8508238Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8508553Z         }
+2026-12-18T12:21:32.8508914Z       - access {
+2026-12-18T12:21:32.8509289Z           - role           = "WRITER" -> null
+2026-12-18T12:21:32.8510008Z           - user_by_email  = "content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.8510832Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8511146Z         }
+2026-12-18T12:21:32.8511414Z       - access {
+2026-12-18T12:21:32.8511816Z           - role           = "WRITER" -> null
+2026-12-18T12:21:32.8512397Z           - special_group  = "projectWriters" -> null
+2026-12-18T12:21:32.8512847Z             # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8513167Z         }
+2026-12-18T12:21:32.8513396Z     }
+2026-12-18T12:21:32.8513525Z 
+2026-12-18T12:21:32.8513954Z   # module.content_pipeline.google_bigquery_dataset_iam_member.runtime_staging will be destroyed
+2026-12-18T12:21:32.8514659Z   - resource "google_bigquery_dataset_iam_member" "runtime_staging" {
+2026-12-18T12:21:32.8515239Z       - dataset_id = "content_pipeline_dev_staging" -> null
+2026-12-18T12:21:32.8516400Z       - id         = "projects/***/datasets/content_pipeline_dev_staging/roles/bigquery.dataEditor/serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.8517574Z       - member     = "serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.8518242Z       - project    = "***" -> null
+2026-12-18T12:21:32.8518704Z       - role       = "roles/bigquery.dataEditor" -> null
+2026-12-18T12:21:32.8519151Z         # (1 unchanged attribute hidden)
+2026-12-18T12:21:32.8519444Z     }
+2026-12-18T12:21:32.8519569Z 
+2026-12-18T12:21:32.8519994Z   # module.content_pipeline.google_bigquery_table.analysis["article_text_stats"] will be destroyed
+2026-12-18T12:21:32.8520633Z   - resource "google_bigquery_table" "analysis" {
+2026-12-18T12:21:32.8521126Z       - creation_time                = 1797594912386 -> null
+2026-12-18T12:21:32.8521691Z       - dataset_id                   = "content_pipeline_dev_analysis" -> null
+2026-12-18T12:21:32.8522454Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8522962Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8523412Z       - effective_labels             = {
+2026-12-18T12:21:32.8523827Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8524203Z         } -> null
+2026-12-18T12:21:32.8524643Z       - etag                         = "e8KYyUPogMMQlqHUfgmkog==" -> null
+2026-12-18T12:21:32.8525458Z       - id                           = "projects/***/datasets/content_pipeline_dev_analysis/tables/article_text_stats" -> null
+2026-12-18T12:21:32.8526139Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8526621Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8527431Z       - last_modified_time           = 1797594912838 -> null
+2026-12-18T12:21:32.8527965Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8528514Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8528988Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8529434Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8529762Z             [
+2026-12-18T12:21:32.8530024Z               - {
+2026-12-18T12:21:32.8530361Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8530744Z                   - name = "category"
+2026-12-18T12:21:32.8531096Z                   - type = "STRING"
+2026-12-18T12:21:32.8531468Z                 },
+2026-12-18T12:21:32.8531731Z               - {
+2026-12-18T12:21:32.8532155Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8532514Z                   - name = "articles"
+2026-12-18T12:21:32.8532871Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8533169Z                 },
+2026-12-18T12:21:32.8533427Z               - {
+2026-12-18T12:21:32.8533744Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8534118Z                   - name = "avg_word_count"
+2026-12-18T12:21:32.8534482Z                   - type = "FLOAT"
+2026-12-18T12:21:32.8534780Z                 },
+2026-12-18T12:21:32.8535101Z               - {
+2026-12-18T12:21:32.8535411Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8535783Z                   - name = "avg_reading_minutes"
+2026-12-18T12:21:32.8536144Z                   - type = "FLOAT"
+2026-12-18T12:21:32.8536439Z                 },
+2026-12-18T12:21:32.8536664Z             ]
+2026-12-18T12:21:32.8536925Z         ) -> null
+2026-12-18T12:21:32.8537823Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_analysis/tables/article_text_stats" -> null
+2026-12-18T12:21:32.8538676Z       - table_id                     = "article_text_stats" -> null
+2026-12-18T12:21:32.8539136Z       - terraform_labels             = {
+2026-12-18T12:21:32.8539531Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8539906Z         } -> null
+2026-12-18T12:21:32.8540284Z       - type                         = "VIEW" -> null
+2026-12-18T12:21:32.8540724Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8540949Z 
+2026-12-18T12:21:32.8541091Z       - view {
+2026-12-18T12:21:32.8541445Z           - query          = <<-EOT
+2026-12-18T12:21:32.8541854Z                 -- Question: how long are the articles on average, per category?
+2026-12-18T12:21:32.8542422Z                 -- Terraform fills in the names (templatefile()).
+2026-12-18T12:21:32.8542788Z                 --
+2026-12-18T12:21:32.8543128Z                 -- avg_word_count: words per article, rounded to 1 decimal.
+2026-12-18T12:21:32.8543655Z                 -- avg_reading_minutes: each article's word count / 200 words a minute, rounded up to
+2026-12-18T12:21:32.8544183Z                 -- whole minutes, then averaged and rounded to 1 decimal.
+2026-12-18T12:21:32.8544577Z                 WITH measured AS (
+2026-12-18T12:21:32.8544885Z                   SELECT
+2026-12-18T12:21:32.8545172Z                     a.category,
+2026-12-18T12:21:32.8545577Z                     -- Words are runs of non-space characters: the text keeps its line breaks, so a
+2026-12-18T12:21:32.8546093Z                     -- split on single spaces would join the words around each break.
+2026-12-18T12:21:32.8546594Z                     ARRAY_LENGTH(REGEXP_EXTRACT_ALL(a.content_text, r'\S+')) AS word_count
+2026-12-18T12:21:32.8547250Z                   FROM `***.content_pipeline_dev_cleaned.articles` AS a
+2026-12-18T12:21:32.8547603Z                 )
+2026-12-18T12:21:32.8547832Z                 
+2026-12-18T12:21:32.8548062Z                 SELECT
+2026-12-18T12:21:32.8548310Z                   category,
+2026-12-18T12:21:32.8548582Z                   COUNT(*) AS articles,
+2026-12-18T12:21:32.8549021Z                   -- AVG skips NULL: an article without text counts in articles but not in the averages.
+2026-12-18T12:21:32.8549505Z                   ROUND(AVG(word_count), 1) AS avg_word_count,
+2026-12-18T12:21:32.8549901Z                   ROUND(AVG(CEIL(word_count / 200)), 1) AS avg_reading_minutes
+2026-12-18T12:21:32.8550259Z                 FROM measured
+2026-12-18T12:21:32.8550534Z                 GROUP BY category
+2026-12-18T12:21:32.8550928Z             EOT -> null
+2026-12-18T12:21:32.8551319Z           - use_legacy_sql = false -> null
+2026-12-18T12:21:32.8551653Z         }
+2026-12-18T12:21:32.8551855Z     }
+2026-12-18T12:21:32.8551985Z 
+2026-12-18T12:21:32.8552526Z   # module.content_pipeline.google_bigquery_table.analysis["blog_post_view_velocity"] will be destroyed
+2026-12-18T12:21:32.8553181Z   - resource "google_bigquery_table" "analysis" {
+2026-12-18T12:21:32.8553675Z       - creation_time                = 1797594912378 -> null
+2026-12-18T12:21:32.8554241Z       - dataset_id                   = "content_pipeline_dev_analysis" -> null
+2026-12-18T12:21:32.8554791Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8555291Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8555745Z       - effective_labels             = {
+2026-12-18T12:21:32.8556268Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8556662Z         } -> null
+2026-12-18T12:21:32.8557109Z       - etag                         = "sPUcPj3F2iuV1Ez7sISx9w==" -> null
+2026-12-18T12:21:32.8557966Z       - id                           = "projects/***/datasets/content_pipeline_dev_analysis/tables/blog_post_view_velocity" -> null
+2026-12-18T12:21:32.8558668Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8559151Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8559640Z       - last_modified_time           = 1797594912840 -> null
+2026-12-18T12:21:32.8560168Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8560708Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8561179Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8561623Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8561937Z             [
+2026-12-18T12:21:32.8562304Z               - {
+2026-12-18T12:21:32.8562631Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8563010Z                   - name = "publish_year"
+2026-12-18T12:21:32.8563377Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8563672Z                 },
+2026-12-18T12:21:32.8563934Z               - {
+2026-12-18T12:21:32.8564251Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8564607Z                   - name = "posts"
+2026-12-18T12:21:32.8564959Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8565248Z                 },
+2026-12-18T12:21:32.8565506Z               - {
+2026-12-18T12:21:32.8565827Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8566209Z                   - name = "avg_views_per_month"
+2026-12-18T12:21:32.8566715Z                   - type = "FLOAT"
+2026-12-18T12:21:32.8567007Z                 },
+2026-12-18T12:21:32.8567229Z             ]
+2026-12-18T12:21:32.8567493Z         ) -> null
+2026-12-18T12:21:32.8568393Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_analysis/tables/blog_post_view_velocity" -> null
+2026-12-18T12:21:32.8569276Z       - table_id                     = "blog_post_view_velocity" -> null
+2026-12-18T12:21:32.8569739Z       - terraform_labels             = {
+2026-12-18T12:21:32.8570155Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8570524Z         } -> null
+2026-12-18T12:21:32.8570987Z       - type                         = "VIEW" -> null
+2026-12-18T12:21:32.8571422Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8571646Z 
+2026-12-18T12:21:32.8571788Z       - view {
+2026-12-18T12:21:32.8572230Z           - query          = <<-EOT
+2026-12-18T12:21:32.8572691Z                 -- Question: how many views per month does a blog post collect, on average, by
+2026-12-18T12:21:32.8573148Z                 -- publication year?
+2026-12-18T12:21:32.8573492Z                 -- Terraform fills in the names (templatefile()).
+2026-12-18T12:21:32.8573849Z                 --
+2026-12-18T12:21:32.8574220Z                 -- Each post's views / the months since it was published, counted to today in
+2026-12-18T12:21:32.8574801Z                 -- Budapest; then the average per publication year, rounded to 1 decimal. The result
+2026-12-18T12:21:32.8575279Z                 -- changes from day to day, as the posts age.
+2026-12-18T12:21:32.8575609Z                 WITH paced AS (
+2026-12-18T12:21:32.8575882Z                   SELECT
+2026-12-18T12:21:32.8576204Z                     EXTRACT(YEAR FROM p.published_date) AS publish_year,
+2026-12-18T12:21:32.8576570Z                     p.metrics.views
+2026-12-18T12:21:32.8576977Z                     -- Days / the average month length, not DATE_DIFF(..., MONTH): that counts month
+2026-12-18T12:21:32.8577504Z                     -- boundaries, so a post from 31 January is a month old on 1 February.
+2026-12-18T12:21:32.8578037Z                     -- At least 1 month, so a post from yesterday does not count its views 30 times over.
+2026-12-18T12:21:32.8578634Z                     / GREATEST(DATE_DIFF(CURRENT_DATE('Europe/Budapest'), p.published_date, DAY) / 30.4375, 1)
+2026-12-18T12:21:32.8579101Z                       AS views_per_month
+2026-12-18T12:21:32.8579521Z                   FROM `***.content_pipeline_dev_cleaned.blog_posts` AS p
+2026-12-18T12:21:32.8579928Z                   -- A post without a date has no age and no year.
+2026-12-18T12:21:32.8580302Z                   WHERE p.published_date IS NOT NULL
+2026-12-18T12:21:32.8580609Z                 )
+2026-12-18T12:21:32.8580837Z                 
+2026-12-18T12:21:32.8581066Z                 SELECT
+2026-12-18T12:21:32.8581319Z                   publish_year,
+2026-12-18T12:21:32.8581596Z                   COUNT(*) AS posts,
+2026-12-18T12:21:32.8581930Z                   ROUND(AVG(views_per_month), 1) AS avg_views_per_month
+2026-12-18T12:21:32.8582362Z                 FROM paced
+2026-12-18T12:21:32.8582636Z                 GROUP BY publish_year
+2026-12-18T12:21:32.8582980Z             EOT -> null
+2026-12-18T12:21:32.8583361Z           - use_legacy_sql = false -> null
+2026-12-18T12:21:32.8583681Z         }
+2026-12-18T12:21:32.8583899Z     }
+2026-12-18T12:21:32.8584022Z 
+2026-12-18T12:21:32.8584437Z   # module.content_pipeline.google_bigquery_table.analysis["content_per_month"] will be destroyed
+2026-12-18T12:21:32.8585094Z   - resource "google_bigquery_table" "analysis" {
+2026-12-18T12:21:32.8585588Z       - creation_time                = 1797594912384 -> null
+2026-12-18T12:21:32.8586276Z       - dataset_id                   = "content_pipeline_dev_analysis" -> null
+2026-12-18T12:21:32.8586822Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8587339Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8587789Z       - effective_labels             = {
+2026-12-18T12:21:32.8588200Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8588572Z         } -> null
+2026-12-18T12:21:32.8589002Z       - etag                         = "3lU7UgRSt7wyHDEtMgp9yw==" -> null
+2026-12-18T12:21:32.8589805Z       - id                           = "projects/***/datasets/content_pipeline_dev_analysis/tables/content_per_month" -> null
+2026-12-18T12:21:32.8590544Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8591031Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8591526Z       - last_modified_time           = 1797594912918 -> null
+2026-12-18T12:21:32.8592220Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8592852Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8593328Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8593773Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8594086Z             [
+2026-12-18T12:21:32.8594360Z               - {
+2026-12-18T12:21:32.8594683Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8595057Z                   - name = "content_type"
+2026-12-18T12:21:32.8595427Z                   - type = "STRING"
+2026-12-18T12:21:32.8595717Z                 },
+2026-12-18T12:21:32.8596197Z               - {
+2026-12-18T12:21:32.8596602Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8597217Z                   - name = "publish_month"
+2026-12-18T12:21:32.8597714Z                   - type = "DATE"
+2026-12-18T12:21:32.8598001Z                 },
+2026-12-18T12:21:32.8598271Z               - {
+2026-12-18T12:21:32.8598591Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8599098Z                   - name = "items_published"
+2026-12-18T12:21:32.8599469Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8599754Z                 },
+2026-12-18T12:21:32.8600020Z               - {
+2026-12-18T12:21:32.8600336Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8600704Z                   - name = "running_total"
+2026-12-18T12:21:32.8601072Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8601359Z                 },
+2026-12-18T12:21:32.8601584Z             ]
+2026-12-18T12:21:32.8601852Z         ) -> null
+2026-12-18T12:21:32.8602927Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_analysis/tables/content_per_month" -> null
+2026-12-18T12:21:32.8603797Z       - table_id                     = "content_per_month" -> null
+2026-12-18T12:21:32.8604260Z       - terraform_labels             = {
+2026-12-18T12:21:32.8604674Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8605055Z         } -> null
+2026-12-18T12:21:32.8605445Z       - type                         = "VIEW" -> null
+2026-12-18T12:21:32.8605883Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8606098Z 
+2026-12-18T12:21:32.8606433Z       - view {
+2026-12-18T12:21:32.8606816Z           - query          = <<-EOT
+2026-12-18T12:21:32.8607293Z                 -- Question: how many items were published each month, per content type, and what is
+2026-12-18T12:21:32.8607940Z                 -- the running total?
+2026-12-18T12:21:32.8608280Z                 -- Terraform fills in the names (templatefile()).
+2026-12-18T12:21:32.8608602Z                 --
+2026-12-18T12:21:32.8608987Z                 -- publish_month is the first day of the month, from the Budapest date of the cleaned
+2026-12-18T12:21:32.8609459Z                 -- views; a month without items has no row.
+2026-12-18T12:21:32.8609793Z                 WITH monthly AS (
+2026-12-18T12:21:32.8610061Z                   SELECT
+2026-12-18T12:21:32.8610311Z                     content_type,
+2026-12-18T12:21:32.8610729Z                     DATE_TRUNC(published_date, MONTH) AS publish_month,
+2026-12-18T12:21:32.8611097Z                     COUNT(*) AS items_published
+2026-12-18T12:21:32.8611526Z                   FROM `***.content_pipeline_dev_cleaned.content`
+2026-12-18T12:21:32.8612179Z                   -- An item without a date belongs to no month; as a NULL month it would sort first
+2026-12-18T12:21:32.8612700Z                   -- and inflate every running total after it.
+2026-12-18T12:21:32.8613056Z                   WHERE published_date IS NOT NULL
+2026-12-18T12:21:32.8613391Z                   GROUP BY content_type, publish_month
+2026-12-18T12:21:32.8613709Z                 )
+2026-12-18T12:21:32.8613949Z                 
+2026-12-18T12:21:32.8614183Z                 SELECT
+2026-12-18T12:21:32.8614442Z                   content_type,
+2026-12-18T12:21:32.8614714Z                   publish_month,
+2026-12-18T12:21:32.8615002Z                   items_published,
+2026-12-18T12:21:32.8615443Z                   -- A window keeps one row per month; GROUP BY would collapse the months into one row.
+2026-12-18T12:21:32.8615912Z                   SUM(items_published) OVER (
+2026-12-18T12:21:32.8616255Z                     PARTITION BY content_type
+2026-12-18T12:21:32.8616572Z                     ORDER BY publish_month
+2026-12-18T12:21:32.8616923Z                     ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+2026-12-18T12:21:32.8617281Z                   ) AS running_total
+2026-12-18T12:21:32.8617581Z                 FROM monthly
+2026-12-18T12:21:32.8617930Z             EOT -> null
+2026-12-18T12:21:32.8618306Z           - use_legacy_sql = false -> null
+2026-12-18T12:21:32.8618654Z         }
+2026-12-18T12:21:32.8618880Z     }
+2026-12-18T12:21:32.8619010Z 
+2026-12-18T12:21:32.8619472Z   # module.content_pipeline.google_bigquery_table.analysis["engagement_by_category"] will be destroyed
+2026-12-18T12:21:32.8620151Z   - resource "google_bigquery_table" "analysis" {
+2026-12-18T12:21:32.8620663Z       - creation_time                = 1797594912386 -> null
+2026-12-18T12:21:32.8621250Z       - dataset_id                   = "content_pipeline_dev_analysis" -> null
+2026-12-18T12:21:32.8621821Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8622456Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8622916Z       - effective_labels             = {
+2026-12-18T12:21:32.8623341Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8623714Z         } -> null
+2026-12-18T12:21:32.8624152Z       - etag                         = "oGRXmAwyedIaDlUmnKcYww==" -> null
+2026-12-18T12:21:32.8625004Z       - id                           = "projects/***/datasets/content_pipeline_dev_analysis/tables/engagement_by_category" -> null
+2026-12-18T12:21:32.8625708Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8626391Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8626902Z       - last_modified_time           = 1797594912855 -> null
+2026-12-18T12:21:32.8627428Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8628157Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8628649Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8629093Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8629428Z             [
+2026-12-18T12:21:32.8629703Z               - {
+2026-12-18T12:21:32.8630028Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8630408Z                   - name = "category"
+2026-12-18T12:21:32.8630925Z                   - type = "STRING"
+2026-12-18T12:21:32.8631239Z                 },
+2026-12-18T12:21:32.8631525Z               - {
+2026-12-18T12:21:32.8631854Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8632380Z                   - name = "posts"
+2026-12-18T12:21:32.8632752Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8633062Z                 },
+2026-12-18T12:21:32.8633347Z               - {
+2026-12-18T12:21:32.8633682Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8634254Z                   - name = "views"
+2026-12-18T12:21:32.8634607Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8634999Z                 },
+2026-12-18T12:21:32.8635268Z               - {
+2026-12-18T12:21:32.8635634Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8636027Z                   - name = "likes"
+2026-12-18T12:21:32.8636405Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8636777Z                 },
+2026-12-18T12:21:32.8637046Z               - {
+2026-12-18T12:21:32.8637440Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8637807Z                   - name = "likes_per_view"
+2026-12-18T12:21:32.8665572Z                   - type = "FLOAT"
+2026-12-18T12:21:32.8666024Z                 },
+2026-12-18T12:21:32.8666318Z             ]
+2026-12-18T12:21:32.8666607Z         ) -> null
+2026-12-18T12:21:32.8667774Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_analysis/tables/engagement_by_category" -> null
+2026-12-18T12:21:32.8668889Z       - table_id                     = "engagement_by_category" -> null
+2026-12-18T12:21:32.8669566Z       - terraform_labels             = {
+2026-12-18T12:21:32.8670051Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8670503Z         } -> null
+2026-12-18T12:21:32.8670969Z       - type                         = "VIEW" -> null
+2026-12-18T12:21:32.8671421Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8671654Z 
+2026-12-18T12:21:32.8671924Z       - view {
+2026-12-18T12:21:32.8672446Z           - query          = <<-EOT
+2026-12-18T12:21:32.8672866Z                 -- Question: which blog post categories turn views into likes best?
+2026-12-18T12:21:32.8673445Z                 -- Terraform fills in the names (templatefile()).
+2026-12-18T12:21:32.8673856Z                 --
+2026-12-18T12:21:32.8674305Z                 -- likes_per_view is the category's total likes / its total views, rounded to 4 decimals;
+2026-12-18T12:21:32.8674970Z                 -- NULL when the category has no views. A post in 2 categories counts in both.
+2026-12-18T12:21:32.8675454Z                 SELECT
+2026-12-18T12:21:32.8675727Z                   category,
+2026-12-18T12:21:32.8676256Z                   COUNT(*) AS posts,
+2026-12-18T12:21:32.8676702Z                   SUM(p.metrics.views) AS views,
+2026-12-18T12:21:32.8677034Z                   SUM(p.metrics.likes) AS likes,
+2026-12-18T12:21:32.8677477Z                   -- Totals, not the average of each post's ratio: a post with 2 views and 1 like
+2026-12-18T12:21:32.8678067Z                   -- would otherwise weigh as much as one with 2,000 views.
+2026-12-18T12:21:32.8678528Z                   -- SAFE_DIVIDE returns NULL instead of an error when views is 0.
+2026-12-18T12:21:32.8679059Z                   ROUND(SAFE_DIVIDE(SUM(p.metrics.likes), SUM(p.metrics.views)), 4) AS likes_per_view
+2026-12-18T12:21:32.8679656Z                 FROM `***.content_pipeline_dev_cleaned.blog_posts` AS p
+2026-12-18T12:21:32.8680238Z                 -- One row per post and category; a post without a category belongs to none.
+2026-12-18T12:21:32.8680791Z                 CROSS JOIN UNNEST(p.categories) AS category
+2026-12-18T12:21:32.8681133Z                 GROUP BY category
+2026-12-18T12:21:32.8681491Z             EOT -> null
+2026-12-18T12:21:32.8681880Z           - use_legacy_sql = false -> null
+2026-12-18T12:21:32.8682377Z         }
+2026-12-18T12:21:32.8682614Z     }
+2026-12-18T12:21:32.8682749Z 
+2026-12-18T12:21:32.8683179Z   # module.content_pipeline.google_bigquery_table.analysis["tag_frequency"] will be destroyed
+2026-12-18T12:21:32.8683825Z   - resource "google_bigquery_table" "analysis" {
+2026-12-18T12:21:32.8684464Z       - creation_time                = 1797594912390 -> null
+2026-12-18T12:21:32.8685028Z       - dataset_id                   = "content_pipeline_dev_analysis" -> null
+2026-12-18T12:21:32.8685576Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8686091Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8686545Z       - effective_labels             = {
+2026-12-18T12:21:32.8686963Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8687348Z         } -> null
+2026-12-18T12:21:32.8687784Z       - etag                         = "6oexRoXcdAB+9wmnRhUqJw==" -> null
+2026-12-18T12:21:32.8688598Z       - id                           = "projects/***/datasets/content_pipeline_dev_analysis/tables/tag_frequency" -> null
+2026-12-18T12:21:32.8689271Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8689761Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8690255Z       - last_modified_time           = 1797594912857 -> null
+2026-12-18T12:21:32.8690777Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8691462Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8691947Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8692612Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8693034Z             [
+2026-12-18T12:21:32.8693349Z               - {
+2026-12-18T12:21:32.8693675Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8694055Z                   - name = "content_type"
+2026-12-18T12:21:32.8694414Z                   - type = "STRING"
+2026-12-18T12:21:32.8694711Z                 },
+2026-12-18T12:21:32.8694984Z               - {
+2026-12-18T12:21:32.8695305Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8695665Z                   - name = "tag"
+2026-12-18T12:21:32.8696014Z                   - type = "STRING"
+2026-12-18T12:21:32.8696307Z                 },
+2026-12-18T12:21:32.8696580Z               - {
+2026-12-18T12:21:32.8697120Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8697485Z                   - name = "uses"
+2026-12-18T12:21:32.8697844Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8698154Z                 },
+2026-12-18T12:21:32.8698389Z             ]
+2026-12-18T12:21:32.8698663Z         ) -> null
+2026-12-18T12:21:32.8699537Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_analysis/tables/tag_frequency" -> null
+2026-12-18T12:21:32.8700376Z       - table_id                     = "tag_frequency" -> null
+2026-12-18T12:21:32.8700830Z       - terraform_labels             = {
+2026-12-18T12:21:32.8701229Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8701692Z         } -> null
+2026-12-18T12:21:32.8702313Z       - type                         = "VIEW" -> null
+2026-12-18T12:21:32.8702765Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8702982Z 
+2026-12-18T12:21:32.8703124Z       - view {
+2026-12-18T12:21:32.8703454Z           - query          = <<-EOT
+2026-12-18T12:21:32.8703820Z                 -- Question: which tags are used most, per content type?
+2026-12-18T12:21:32.8704240Z                 -- Terraform fills in the names (templatefile()).
+2026-12-18T12:21:32.8704689Z                 --
+2026-12-18T12:21:32.8705091Z                 -- uses is the number of items that carry the tag; an article's keywords count as its tags.
+2026-12-18T12:21:32.8705623Z                 -- Tags are counted as written: "Massa" and "massa" are 2 tags.
+2026-12-18T12:21:32.8706077Z                 -- A view keeps no row order, so sort by uses when you query it.
+2026-12-18T12:21:32.8706461Z                 SELECT
+2026-12-18T12:21:32.8706723Z                   c.content_type,
+2026-12-18T12:21:32.8707000Z                   tag,
+2026-12-18T12:21:32.8707367Z                   -- DISTINCT: a tag listed twice on one item still counts that item once.
+2026-12-18T12:21:32.8707794Z                   COUNT(DISTINCT c.id) AS uses
+2026-12-18T12:21:32.8708225Z                 FROM `***.content_pipeline_dev_cleaned.content` AS c
+2026-12-18T12:21:32.8708731Z                 -- One row per item and tag; an item without tags has nothing to count, so it drops out.
+2026-12-18T12:21:32.8709192Z                 CROSS JOIN UNNEST(c.tags) AS tag
+2026-12-18T12:21:32.8709526Z                 GROUP BY c.content_type, tag
+2026-12-18T12:21:32.8709884Z             EOT -> null
+2026-12-18T12:21:32.8710269Z           - use_legacy_sql = false -> null
+2026-12-18T12:21:32.8710600Z         }
+2026-12-18T12:21:32.8710825Z     }
+2026-12-18T12:21:32.8710958Z 
+2026-12-18T12:21:32.8711401Z   # module.content_pipeline.google_bigquery_table.analysis["top_posts_per_category"] will be destroyed
+2026-12-18T12:21:32.8712320Z   - resource "google_bigquery_table" "analysis" {
+2026-12-18T12:21:32.8712915Z       - creation_time                = 1797594912402 -> null
+2026-12-18T12:21:32.8713488Z       - dataset_id                   = "content_pipeline_dev_analysis" -> null
+2026-12-18T12:21:32.8714047Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8714565Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8715020Z       - effective_labels             = {
+2026-12-18T12:21:32.8715444Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8715832Z         } -> null
+2026-12-18T12:21:32.8716265Z       - etag                         = "o8HHMhsuWXs4bC6UC4LjfA==" -> null
+2026-12-18T12:21:32.8717105Z       - id                           = "projects/***/datasets/content_pipeline_dev_analysis/tables/top_posts_per_category" -> null
+2026-12-18T12:21:32.8717965Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8718454Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8718960Z       - last_modified_time           = 1797594912839 -> null
+2026-12-18T12:21:32.8719495Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8720052Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8720533Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8720985Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8721374Z             [
+2026-12-18T12:21:32.8721646Z               - {
+2026-12-18T12:21:32.8721973Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8722538Z                   - name = "category"
+2026-12-18T12:21:32.8722893Z                   - type = "STRING"
+2026-12-18T12:21:32.8723182Z                 },
+2026-12-18T12:21:32.8723455Z               - {
+2026-12-18T12:21:32.8723782Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8724167Z                   - name = "rank_in_category"
+2026-12-18T12:21:32.8724542Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8724832Z                 },
+2026-12-18T12:21:32.8725104Z               - {
+2026-12-18T12:21:32.8725423Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8725786Z                   - name = "title"
+2026-12-18T12:21:32.8726155Z                   - type = "STRING"
+2026-12-18T12:21:32.8726455Z                 },
+2026-12-18T12:21:32.8726718Z               - {
+2026-12-18T12:21:32.8727027Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8727380Z                   - name = "author"
+2026-12-18T12:21:32.8727721Z                   - type = "STRING"
+2026-12-18T12:21:32.8727999Z                 },
+2026-12-18T12:21:32.8728261Z               - {
+2026-12-18T12:21:32.8728563Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8728929Z                   - name = "published_date"
+2026-12-18T12:21:32.8729291Z                   - type = "DATE"
+2026-12-18T12:21:32.8729580Z                 },
+2026-12-18T12:21:32.8729842Z               - {
+2026-12-18T12:21:32.8730143Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8730494Z                   - name = "views"
+2026-12-18T12:21:32.8730937Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8731281Z                 },
+2026-12-18T12:21:32.8731502Z             ]
+2026-12-18T12:21:32.8731768Z         ) -> null
+2026-12-18T12:21:32.8732856Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_analysis/tables/top_posts_per_category" -> null
+2026-12-18T12:21:32.8733767Z       - table_id                     = "top_posts_per_category" -> null
+2026-12-18T12:21:32.8734241Z       - terraform_labels             = {
+2026-12-18T12:21:32.8734646Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8735023Z         } -> null
+2026-12-18T12:21:32.8735405Z       - type                         = "VIEW" -> null
+2026-12-18T12:21:32.8735831Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8736051Z 
+2026-12-18T12:21:32.8736188Z       - view {
+2026-12-18T12:21:32.8736616Z           - query          = <<-EOT
+2026-12-18T12:21:32.8737081Z                 -- Question: which 3 blog posts have the most views in each category, and who wrote them?
+2026-12-18T12:21:32.8737748Z                 -- Terraform fills in the names (templatefile()).
+2026-12-18T12:21:32.8738091Z                 --
+2026-12-18T12:21:32.8738506Z                 -- rank_in_category is 1 to 3, most views first; at most 3 rows per category, even with ties.
+2026-12-18T12:21:32.8739112Z                 -- A post in 2 categories can rank in both. author is NULL when the member is unknown.
+2026-12-18T12:21:32.8739561Z                 WITH ranked AS (
+2026-12-18T12:21:32.8739834Z                   SELECT
+2026-12-18T12:21:32.8740093Z                     category,
+2026-12-18T12:21:32.8740479Z                     -- ROW_NUMBER, not RANK: ties still get different numbers. On equal views the
+2026-12-18T12:21:32.8741046Z                     -- earlier post ranks higher, then the lower ID, so every run gives the same top 3.
+2026-12-18T12:21:32.8741568Z                     ROW_NUMBER() OVER (
+2026-12-18T12:21:32.8741886Z                       PARTITION BY category
+2026-12-18T12:21:32.8742377Z                       ORDER BY p.metrics.views DESC, p.published_date, p.id
+2026-12-18T12:21:32.8742745Z                     ) AS rank_in_category,
+2026-12-18T12:21:32.8743040Z                     p.title,
+2026-12-18T12:21:32.8743308Z                     p.author,
+2026-12-18T12:21:32.8743584Z                     p.published_date,
+2026-12-18T12:21:32.8743894Z                     p.metrics.views AS views
+2026-12-18T12:21:32.8744335Z                   FROM `***.content_pipeline_dev_cleaned.blog_posts` AS p
+2026-12-18T12:21:32.8744814Z                   -- One row per post and category; a post without a category cannot rank in any.
+2026-12-18T12:21:32.8745274Z                   CROSS JOIN UNNEST(p.categories) AS category
+2026-12-18T12:21:32.8745594Z                 )
+2026-12-18T12:21:32.8745827Z                 
+2026-12-18T12:21:32.8746055Z                 SELECT
+2026-12-18T12:21:32.8746294Z                   category,
+2026-12-18T12:21:32.8746568Z                   rank_in_category,
+2026-12-18T12:21:32.8746849Z                   title,
+2026-12-18T12:21:32.8747099Z                   author,
+2026-12-18T12:21:32.8747362Z                   published_date,
+2026-12-18T12:21:32.8747624Z                   views
+2026-12-18T12:21:32.8747874Z                 FROM ranked
+2026-12-18T12:21:32.8748144Z                 WHERE rank_in_category <= 3
+2026-12-18T12:21:32.8748507Z             EOT -> null
+2026-12-18T12:21:32.8748896Z           - use_legacy_sql = false -> null
+2026-12-18T12:21:32.8749218Z         }
+2026-12-18T12:21:32.8749433Z     }
+2026-12-18T12:21:32.8749559Z 
+2026-12-18T12:21:32.8749947Z   # module.content_pipeline.google_bigquery_table.cleaned["articles"] will be destroyed
+2026-12-18T12:21:32.8750564Z   - resource "google_bigquery_table" "cleaned" {
+2026-12-18T12:21:32.8751075Z       - creation_time                = 1797594910826 -> null
+2026-12-18T12:21:32.8751647Z       - dataset_id                   = "content_pipeline_dev_cleaned" -> null
+2026-12-18T12:21:32.8752278Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8752798Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8753246Z       - effective_labels             = {
+2026-12-18T12:21:32.8753659Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8754040Z         } -> null
+2026-12-18T12:21:32.8754476Z       - etag                         = "2c6XwQUN4llWXrNz0UvCYw==" -> null
+2026-12-18T12:21:32.8755273Z       - id                           = "projects/***/datasets/content_pipeline_dev_cleaned/tables/articles" -> null
+2026-12-18T12:21:32.8755915Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8756509Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8757007Z       - last_modified_time           = 1797594911066 -> null
+2026-12-18T12:21:32.8757535Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8758085Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8758558Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8758998Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8759312Z             [
+2026-12-18T12:21:32.8759578Z               - {
+2026-12-18T12:21:32.8759904Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8760263Z                   - name = "id"
+2026-12-18T12:21:32.8760691Z                   - type = "STRING"
+2026-12-18T12:21:32.8760982Z                 },
+2026-12-18T12:21:32.8761258Z               - {
+2026-12-18T12:21:32.8761579Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8761933Z                   - name = "title"
+2026-12-18T12:21:32.8762369Z                   - type = "STRING"
+2026-12-18T12:21:32.8762651Z                 },
+2026-12-18T12:21:32.8762922Z               - {
+2026-12-18T12:21:32.8763241Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8763605Z                   - name = "excerpt"
+2026-12-18T12:21:32.8763968Z                   - type = "STRING"
+2026-12-18T12:21:32.8764254Z                 },
+2026-12-18T12:21:32.8764536Z               - {
+2026-12-18T12:21:32.8764860Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8765220Z                   - name = "content_text"
+2026-12-18T12:21:32.8765746Z                   - type = "STRING"
+2026-12-18T12:21:32.8766020Z                 },
+2026-12-18T12:21:32.8766288Z               - {
+2026-12-18T12:21:32.8766595Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8766940Z                   - name = "category"
+2026-12-18T12:21:32.8767292Z                   - type = "STRING"
+2026-12-18T12:21:32.8767573Z                 },
+2026-12-18T12:21:32.8767834Z               - {
+2026-12-18T12:21:32.8768152Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.8768495Z                   - name = "tags"
+2026-12-18T12:21:32.8768837Z                   - type = "STRING"
+2026-12-18T12:21:32.8769111Z                 },
+2026-12-18T12:21:32.8769371Z               - {
+2026-12-18T12:21:32.8769682Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8770047Z                   - name = "published_date"
+2026-12-18T12:21:32.8770414Z                   - type = "DATE"
+2026-12-18T12:21:32.8770695Z                 },
+2026-12-18T12:21:32.8770968Z               - {
+2026-12-18T12:21:32.8771281Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8771632Z                   - name = "url"
+2026-12-18T12:21:32.8771983Z                   - type = "STRING"
+2026-12-18T12:21:32.8772350Z                 },
+2026-12-18T12:21:32.8772621Z               - {
+2026-12-18T12:21:32.8772939Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8773293Z                   - name = "author"
+2026-12-18T12:21:32.8773637Z                   - type = "STRING"
+2026-12-18T12:21:32.8773917Z                 },
+2026-12-18T12:21:32.8774146Z             ]
+2026-12-18T12:21:32.8774417Z         ) -> null
+2026-12-18T12:21:32.8775273Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_cleaned/tables/articles" -> null
+2026-12-18T12:21:32.8776232Z       - table_id                     = "articles" -> null
+2026-12-18T12:21:32.8776693Z       - terraform_labels             = {
+2026-12-18T12:21:32.8777115Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8777490Z         } -> null
+2026-12-18T12:21:32.8777895Z       - type                         = "VIEW" -> null
+2026-12-18T12:21:32.8778328Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8778548Z 
+2026-12-18T12:21:32.8778685Z       - view {
+2026-12-18T12:21:32.8778993Z           - query          = <<-EOT
+2026-12-18T12:21:32.8779386Z                 -- Cleaned articles: one row per article, with its category name.
+2026-12-18T12:21:32.8779939Z                 -- Terraform fills in the names and the configuration values (templatefile()); jsonencode()
+2026-12-18T12:21:32.8780626Z                 -- quotes and escapes each value, so a quote in the author's name cannot break the SQL.
+2026-12-18T12:21:32.8781068Z                 SELECT
+2026-12-18T12:21:32.8781310Z                   a._id AS id,
+2026-12-18T12:21:32.8781672Z                   a.title,
+2026-12-18T12:21:32.8782155Z                   a.lead AS excerpt,
+2026-12-18T12:21:32.8782662Z                   -- The function has already removed the HTML.
+2026-12-18T12:21:32.8783184Z                   a.articleText AS content_text,
+2026-12-18T12:21:32.8783890Z                   -- An unknown or missing category ID becomes Uncategorized, as in the local cleaning.
+2026-12-18T12:21:32.8784728Z                   COALESCE(c.title, 'Uncategorized') AS category,
+2026-12-18T12:21:32.8785270Z                   a.keywords AS tags,
+2026-12-18T12:21:32.8785917Z                   -- Staging keeps the full UTC time; the date is the one in Budapest, where the articles are written.
+2026-12-18T12:21:32.8786526Z                   DATE(a._createdDate, 'Europe/Budapest') AS published_date,
+2026-12-18T12:21:32.8787110Z                   CONCAT("***", a.articleLink) AS url,
+2026-12-18T12:21:32.8787502Z                   "***" AS author
+2026-12-18T12:21:32.8787925Z                 FROM `***.content_pipeline_dev_staging.articles` AS a
+2026-12-18T12:21:32.8788453Z                 -- LEFT JOIN: an article whose category is unknown keeps its row.
+2026-12-18T12:21:32.8789003Z                 LEFT JOIN `***.content_pipeline_dev_staging.article_categories` AS c
+2026-12-18T12:21:32.8789501Z                   ON c._id = a.category
+2026-12-18T12:21:32.8789953Z             EOT -> null
+2026-12-18T12:21:32.8790376Z           - use_legacy_sql = false -> null
+2026-12-18T12:21:32.8790713Z         }
+2026-12-18T12:21:32.8790924Z     }
+2026-12-18T12:21:32.8791051Z 
+2026-12-18T12:21:32.8791444Z   # module.content_pipeline.google_bigquery_table.cleaned["blog_posts"] will be destroyed
+2026-12-18T12:21:32.8792235Z   - resource "google_bigquery_table" "cleaned" {
+2026-12-18T12:21:32.8792801Z       - creation_time                = 1797594910831 -> null
+2026-12-18T12:21:32.8793374Z       - dataset_id                   = "content_pipeline_dev_cleaned" -> null
+2026-12-18T12:21:32.8793935Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8794449Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8794913Z       - effective_labels             = {
+2026-12-18T12:21:32.8795339Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8795715Z         } -> null
+2026-12-18T12:21:32.8796141Z       - etag                         = "4a6x/3/cGWkIgGllGRqGcg==" -> null
+2026-12-18T12:21:32.8796920Z       - id                           = "projects/***/datasets/content_pipeline_dev_cleaned/tables/blog_posts" -> null
+2026-12-18T12:21:32.8797793Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8798283Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8798773Z       - last_modified_time           = 1797594911075 -> null
+2026-12-18T12:21:32.8799306Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8799849Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8800322Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8800766Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8801082Z             [
+2026-12-18T12:21:32.8801344Z               - {
+2026-12-18T12:21:32.8801668Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8802320Z                   - name = "id"
+2026-12-18T12:21:32.8802683Z                   - type = "STRING"
+2026-12-18T12:21:32.8802979Z                 },
+2026-12-18T12:21:32.8803333Z               - {
+2026-12-18T12:21:32.8803660Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8804065Z                   - name = "title"
+2026-12-18T12:21:32.8804451Z                   - type = "STRING"
+2026-12-18T12:21:32.8804740Z                 },
+2026-12-18T12:21:32.8805087Z               - {
+2026-12-18T12:21:32.8805402Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8805844Z                   - name = "excerpt"
+2026-12-18T12:21:32.8806198Z                   - type = "STRING"
+2026-12-18T12:21:32.8806549Z                 },
+2026-12-18T12:21:32.8806848Z               - {
+2026-12-18T12:21:32.8807168Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8807673Z                   - name = "content_text"
+2026-12-18T12:21:32.8808044Z                   - type = "STRING"
+2026-12-18T12:21:32.8808431Z                 },
+2026-12-18T12:21:32.8808695Z               - {
+2026-12-18T12:21:32.8809093Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8809463Z                   - name = "published_date"
+2026-12-18T12:21:32.8809970Z                   - type = "DATE"
+2026-12-18T12:21:32.8810257Z                 },
+2026-12-18T12:21:32.8810559Z               - {
+2026-12-18T12:21:32.8810917Z                   - fields = [
+2026-12-18T12:21:32.8811248Z                       - {
+2026-12-18T12:21:32.8811677Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.8812241Z                           - name = "likes"
+2026-12-18T12:21:32.8812663Z                           - type = "INTEGER"
+2026-12-18T12:21:32.8813035Z                         },
+2026-12-18T12:21:32.8813388Z                       - {
+2026-12-18T12:21:32.8813768Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.8814239Z                           - name = "views"
+2026-12-18T12:21:32.8814648Z                           - type = "INTEGER"
+2026-12-18T12:21:32.8814984Z                         },
+2026-12-18T12:21:32.8815228Z                     ]
+2026-12-18T12:21:32.8815630Z                   - mode   = "NULLABLE"
+2026-12-18T12:21:32.8816000Z                   - name   = "metrics"
+2026-12-18T12:21:32.8816443Z                   - type   = "RECORD"
+2026-12-18T12:21:32.8816731Z                 },
+2026-12-18T12:21:32.8817010Z               - {
+2026-12-18T12:21:32.8817414Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8817763Z                   - name = "url"
+2026-12-18T12:21:32.8818239Z                   - type = "STRING"
+2026-12-18T12:21:32.8818619Z                 },
+2026-12-18T12:21:32.8819224Z               - {
+2026-12-18T12:21:32.8819767Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8820256Z                   - name = "author"
+2026-12-18T12:21:32.8820704Z                   - type = "STRING"
+2026-12-18T12:21:32.8820984Z                 },
+2026-12-18T12:21:32.8821366Z               - {
+2026-12-18T12:21:32.8821695Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.8822214Z                   - name = "tags"
+2026-12-18T12:21:32.8822668Z                   - type = "STRING"
+2026-12-18T12:21:32.8823032Z                 },
+2026-12-18T12:21:32.8823319Z               - {
+2026-12-18T12:21:32.8823634Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.8824140Z                   - name = "categories"
+2026-12-18T12:21:32.8824813Z                   - type = "STRING"
+2026-12-18T12:21:32.8825095Z                 },
+2026-12-18T12:21:32.8825357Z             ]
+2026-12-18T12:21:32.8825706Z         ) -> null
+2026-12-18T12:21:32.8826736Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_cleaned/tables/blog_posts" -> null
+2026-12-18T12:21:32.8827659Z       - table_id                     = "blog_posts" -> null
+2026-12-18T12:21:32.8828205Z       - terraform_labels             = {
+2026-12-18T12:21:32.8828650Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8829063Z         } -> null
+2026-12-18T12:21:32.8829508Z       - type                         = "VIEW" -> null
+2026-12-18T12:21:32.8829992Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8830253Z 
+2026-12-18T12:21:32.8830443Z       - view {
+2026-12-18T12:21:32.8830763Z           - query          = <<-EOT
+2026-12-18T12:21:32.8831270Z                 -- Cleaned blog posts: one row per post, with names instead of IDs.
+2026-12-18T12:21:32.8831721Z                 -- Terraform fills in the names (templatefile()).
+2026-12-18T12:21:32.8832330Z                 --
+2026-12-18T12:21:32.8832790Z                 -- Tags and categories stay lists, each built per post in its own CTE: a post keeps
+2026-12-18T12:21:32.8833346Z                 -- one row, and a post without tags keeps its row with an empty list.
+2026-12-18T12:21:32.8834014Z                 -- Not an ARRAY subquery per row: BigQuery cannot de-correlate one that LEFT JOINs a table.
+2026-12-18T12:21:32.8834558Z                 WITH post_tag AS (
+2026-12-18T12:21:32.8834847Z                   SELECT
+2026-12-18T12:21:32.8835140Z                     p._id AS post_id,
+2026-12-18T12:21:32.8835643Z                     -- LEFT JOIN and COALESCE: an unknown ID is kept as it is, as in the local cleaning.
+2026-12-18T12:21:32.8836228Z                     -- ORDER BY position keeps the order of the export.
+2026-12-18T12:21:32.8836671Z                     ARRAY_AGG(COALESCE(t.label, tag_id) ORDER BY position) AS tags
+2026-12-18T12:21:32.8837304Z                   FROM `***.content_pipeline_dev_staging.blog_posts` AS p
+2026-12-18T12:21:32.8837886Z                   CROSS JOIN UNNEST(p.tagIds) AS tag_id WITH OFFSET AS position
+2026-12-18T12:21:32.8838440Z                   LEFT JOIN `***.content_pipeline_dev_staging.blog_tags` AS t
+2026-12-18T12:21:32.8838860Z                     ON t._id = tag_id
+2026-12-18T12:21:32.8839158Z                   GROUP BY p._id
+2026-12-18T12:21:32.8839513Z                 ),
+2026-12-18T12:21:32.8839734Z                 
+2026-12-18T12:21:32.8840010Z                 post_category AS (
+2026-12-18T12:21:32.8840359Z                   SELECT
+2026-12-18T12:21:32.8840621Z                     p._id AS post_id,
+2026-12-18T12:21:32.8841137Z                     ARRAY_AGG(COALESCE(c.label, category_id) ORDER BY position) AS categories
+2026-12-18T12:21:32.8841999Z                   FROM `***.content_pipeline_dev_staging.blog_posts` AS p
+2026-12-18T12:21:32.8842667Z                   CROSS JOIN UNNEST(p.categoryIds) AS category_id WITH OFFSET AS position
+2026-12-18T12:21:32.8843224Z                   LEFT JOIN `***.content_pipeline_dev_staging.blog_categories` AS c
+2026-12-18T12:21:32.8843617Z                     ON c._id = category_id
+2026-12-18T12:21:32.8843925Z                   GROUP BY p._id
+2026-12-18T12:21:32.8844192Z                 )
+2026-12-18T12:21:32.8844420Z                 
+2026-12-18T12:21:32.8844640Z                 SELECT
+2026-12-18T12:21:32.8844887Z                   p._id AS id,
+2026-12-18T12:21:32.8845152Z                   p.title,
+2026-12-18T12:21:32.8845414Z                   p.excerpt,
+2026-12-18T12:21:32.8845696Z                   p.contentText AS content_text,
+2026-12-18T12:21:32.8846092Z                   -- Staging keeps the full UTC time; the date is the one in Budapest.
+2026-12-18T12:21:32.8846677Z                   DATE(p.firstPublishedDate, 'Europe/Budapest') AS published_date,
+2026-12-18T12:21:32.8847078Z                   STRUCT(
+2026-12-18T12:21:32.8847374Z                     COALESCE(p.metrics.likes, 0) AS likes,
+2026-12-18T12:21:32.8847729Z                     COALESCE(p.metrics.views, 0) AS views
+2026-12-18T12:21:32.8848043Z                   ) AS metrics,
+2026-12-18T12:21:32.8848319Z                   p.url,
+2026-12-18T12:21:32.8848662Z                   -- NULL when the member is unknown, as in the local cleaning.
+2026-12-18T12:21:32.8849058Z                   m.profile.nickname AS author,
+2026-12-18T12:21:32.8849477Z                   -- A post without tags has no row in post_tag: the empty list, not NULL.
+2026-12-18T12:21:32.8849910Z                   COALESCE(pt.tags, []) AS tags,
+2026-12-18T12:21:32.8850245Z                   COALESCE(pc.categories, []) AS categories
+2026-12-18T12:21:32.8850704Z                 FROM `***.content_pipeline_dev_staging.blog_posts` AS p
+2026-12-18T12:21:32.8851132Z                 -- LEFT JOIN: a post whose member is unknown keeps its row.
+2026-12-18T12:21:32.8851620Z                 LEFT JOIN `***.content_pipeline_dev_staging.members` AS m
+2026-12-18T12:21:32.8851990Z                   ON m._id = p.memberId
+2026-12-18T12:21:32.8852405Z                 LEFT JOIN post_tag AS pt
+2026-12-18T12:21:32.8852710Z                   ON pt.post_id = p._id
+2026-12-18T12:21:32.8853015Z                 LEFT JOIN post_category AS pc
+2026-12-18T12:21:32.8853324Z                   ON pc.post_id = p._id
+2026-12-18T12:21:32.8853708Z             EOT -> null
+2026-12-18T12:21:32.8854087Z           - use_legacy_sql = false -> null
+2026-12-18T12:21:32.8854418Z         }
+2026-12-18T12:21:32.8854627Z     }
+2026-12-18T12:21:32.8854756Z 
+2026-12-18T12:21:32.8855100Z   # module.content_pipeline.google_bigquery_table.content will be destroyed
+2026-12-18T12:21:32.8855672Z   - resource "google_bigquery_table" "content" {
+2026-12-18T12:21:32.8856169Z       - creation_time                = 1797594911497 -> null
+2026-12-18T12:21:32.8856744Z       - dataset_id                   = "content_pipeline_dev_cleaned" -> null
+2026-12-18T12:21:32.8857288Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8857794Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8858237Z       - effective_labels             = {
+2026-12-18T12:21:32.8858655Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8859034Z         } -> null
+2026-12-18T12:21:32.8859472Z       - etag                         = "LCPVrrRZ57GUxkG+dN8kAg==" -> null
+2026-12-18T12:21:32.8860260Z       - id                           = "projects/***/datasets/content_pipeline_dev_cleaned/tables/content" -> null
+2026-12-18T12:21:32.8860909Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8861516Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8862103Z       - last_modified_time           = 1797594911975 -> null
+2026-12-18T12:21:32.8862626Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8863175Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8863652Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8864099Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8864419Z             [
+2026-12-18T12:21:32.8864690Z               - {
+2026-12-18T12:21:32.8865019Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8865468Z                   - name = "content_type"
+2026-12-18T12:21:32.8865831Z                   - type = "STRING"
+2026-12-18T12:21:32.8866117Z                 },
+2026-12-18T12:21:32.8866468Z               - {
+2026-12-18T12:21:32.8866916Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8867422Z                   - name = "id"
+2026-12-18T12:21:32.8867915Z                   - type = "STRING"
+2026-12-18T12:21:32.8868336Z                 },
+2026-12-18T12:21:32.8868740Z               - {
+2026-12-18T12:21:32.8869210Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8869769Z                   - name = "title"
+2026-12-18T12:21:32.8870357Z                   - type = "STRING"
+2026-12-18T12:21:32.8870753Z                 },
+2026-12-18T12:21:32.8871152Z               - {
+2026-12-18T12:21:32.8871609Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8872267Z                   - name = "published_date"
+2026-12-18T12:21:32.8872744Z                   - type = "DATE"
+2026-12-18T12:21:32.8873108Z                 },
+2026-12-18T12:21:32.8873450Z               - {
+2026-12-18T12:21:32.8873775Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.8874218Z                   - name = "categories"
+2026-12-18T12:21:32.8874579Z                   - type = "STRING"
+2026-12-18T12:21:32.8875021Z                 },
+2026-12-18T12:21:32.8875444Z               - {
+2026-12-18T12:21:32.8875957Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.8876407Z                   - name = "tags"
+2026-12-18T12:21:32.8876845Z                   - type = "STRING"
+2026-12-18T12:21:32.8877128Z                 },
+2026-12-18T12:21:32.8877354Z             ]
+2026-12-18T12:21:32.8877702Z         ) -> null
+2026-12-18T12:21:32.8878683Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_cleaned/tables/content" -> null
+2026-12-18T12:21:32.8879595Z       - table_id                     = "content" -> null
+2026-12-18T12:21:32.8880160Z       - terraform_labels             = {
+2026-12-18T12:21:32.8880792Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8881311Z         } -> null
+2026-12-18T12:21:32.8881904Z       - type                         = "VIEW" -> null
+2026-12-18T12:21:32.8882740Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8883049Z 
+2026-12-18T12:21:32.8883201Z       - view {
+2026-12-18T12:21:32.8883528Z           - query          = <<-EOT
+2026-12-18T12:21:32.8884073Z                 -- All content: one row per article or blog post, with the same columns for both.
+2026-12-18T12:21:32.8884598Z                 -- Terraform fills in the names (templatefile()).
+2026-12-18T12:21:32.8885155Z                 -- Reads the 2 cleaned views, not staging, so the lookups live in one place.
+2026-12-18T12:21:32.8885854Z                 --
+2026-12-18T12:21:32.8886331Z                 -- UNION ALL, not UNION: the 2 sources never share a row, so no duplicate check is needed.
+2026-12-18T12:21:32.8886772Z                 SELECT
+2026-12-18T12:21:32.8887089Z                   'article' AS content_type,
+2026-12-18T12:21:32.8887395Z                   a.id,
+2026-12-18T12:21:32.8887644Z                   a.title,
+2026-12-18T12:21:32.8888014Z                   a.published_date,
+2026-12-18T12:21:32.8888421Z                   -- An article has one category; a list gives both types the same column type.
+2026-12-18T12:21:32.8888940Z                   [a.category] AS categories,
+2026-12-18T12:21:32.8889292Z                   -- An article's keywords serve as its tags.
+2026-12-18T12:21:32.8889793Z                   a.tags
+2026-12-18T12:21:32.8890218Z                 FROM `***.content_pipeline_dev_cleaned.articles` AS a
+2026-12-18T12:21:32.8890630Z                 
+2026-12-18T12:21:32.8890866Z                 UNION ALL
+2026-12-18T12:21:32.8891181Z                 
+2026-12-18T12:21:32.8891424Z                 SELECT
+2026-12-18T12:21:32.8891674Z                   'blog_post',
+2026-12-18T12:21:32.8892204Z                   p.id,
+2026-12-18T12:21:32.8892482Z                   p.title,
+2026-12-18T12:21:32.8892821Z                   p.published_date,
+2026-12-18T12:21:32.8893112Z                   p.categories,
+2026-12-18T12:21:32.8893380Z                   p.tags
+2026-12-18T12:21:32.8893845Z                 FROM `***.content_pipeline_dev_cleaned.blog_posts` AS p
+2026-12-18T12:21:32.8894313Z             EOT -> null
+2026-12-18T12:21:32.8894797Z           - use_legacy_sql = false -> null
+2026-12-18T12:21:32.8895173Z         }
+2026-12-18T12:21:32.8895454Z     }
+2026-12-18T12:21:32.8895599Z 
+2026-12-18T12:21:32.8896102Z   # module.content_pipeline.google_bigquery_table.staging["article_categories"] will be destroyed
+2026-12-18T12:21:32.8896871Z   - resource "google_bigquery_table" "staging" {
+2026-12-18T12:21:32.8897429Z       - creation_time                = 1797594910295 -> null
+2026-12-18T12:21:32.8898089Z       - dataset_id                   = "content_pipeline_dev_staging" -> null
+2026-12-18T12:21:32.8898721Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8899296Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8899822Z       - effective_labels             = {
+2026-12-18T12:21:32.8900381Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8900754Z         } -> null
+2026-12-18T12:21:32.8901315Z       - etag                         = "vesB15sm3xxTOEk5CpF4dQ==" -> null
+2026-12-18T12:21:32.8902386Z       - id                           = "projects/***/datasets/content_pipeline_dev_staging/tables/article_categories" -> null
+2026-12-18T12:21:32.8903173Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8903678Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8904308Z       - last_modified_time           = 1797595228749 -> null
+2026-12-18T12:21:32.8904911Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8905468Z       - num_bytes                    = 1296 -> null
+2026-12-18T12:21:32.8906003Z       - num_rows                     = 5 -> null
+2026-12-18T12:21:32.8906678Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8907250Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8907696Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8908311Z             [
+2026-12-18T12:21:32.8908592Z               - {
+2026-12-18T12:21:32.8909023Z                   - mode = "REQUIRED"
+2026-12-18T12:21:32.8909386Z                   - name = "_id"
+2026-12-18T12:21:32.8909837Z                   - type = "STRING"
+2026-12-18T12:21:32.8910136Z                 },
+2026-12-18T12:21:32.8910489Z               - {
+2026-12-18T12:21:32.8910816Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8911238Z                   - name = "_owner"
+2026-12-18T12:21:32.8911595Z                   - type = "STRING"
+2026-12-18T12:21:32.8911942Z                 },
+2026-12-18T12:21:32.8912406Z               - {
+2026-12-18T12:21:32.8912784Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8913321Z                   - name = "_createdDate"
+2026-12-18T12:21:32.8913700Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.8914146Z                 },
+2026-12-18T12:21:32.8914414Z               - {
+2026-12-18T12:21:32.8914729Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8915077Z                   - name = "_updatedDate"
+2026-12-18T12:21:32.8915535Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.8915831Z                 },
+2026-12-18T12:21:32.8916096Z               - {
+2026-12-18T12:21:32.8916401Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8916745Z                   - name = "title"
+2026-12-18T12:21:32.8917099Z                   - type = "STRING"
+2026-12-18T12:21:32.8917384Z                 },
+2026-12-18T12:21:32.8917725Z               - {
+2026-12-18T12:21:32.8918041Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8918382Z                   - name = "text"
+2026-12-18T12:21:32.8918733Z                   - type = "STRING"
+2026-12-18T12:21:32.8919019Z                 },
+2026-12-18T12:21:32.8919244Z             ]
+2026-12-18T12:21:32.8919512Z         ) -> null
+2026-12-18T12:21:32.8920536Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_staging/tables/article_categories" -> null
+2026-12-18T12:21:32.8921508Z       - table_id                     = "article_categories" -> null
+2026-12-18T12:21:32.8921968Z       - terraform_labels             = {
+2026-12-18T12:21:32.8922552Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8922933Z         } -> null
+2026-12-18T12:21:32.8923324Z       - type                         = "TABLE" -> null
+2026-12-18T12:21:32.8923766Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8924074Z     }
+2026-12-18T12:21:32.8924200Z 
+2026-12-18T12:21:32.8924585Z   # module.content_pipeline.google_bigquery_table.staging["articles"] will be destroyed
+2026-12-18T12:21:32.8925192Z   - resource "google_bigquery_table" "staging" {
+2026-12-18T12:21:32.8925687Z       - creation_time                = 1797594910019 -> null
+2026-12-18T12:21:32.8926259Z       - dataset_id                   = "content_pipeline_dev_staging" -> null
+2026-12-18T12:21:32.8926806Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8927485Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8928086Z       - effective_labels             = {
+2026-12-18T12:21:32.8928579Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8929035Z         } -> null
+2026-12-18T12:21:32.8929542Z       - etag                         = "flfHESZaYh8uc6AB203nBQ==" -> null
+2026-12-18T12:21:32.8930651Z       - id                           = "projects/***/datasets/content_pipeline_dev_staging/tables/articles" -> null
+2026-12-18T12:21:32.8931384Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8931897Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8932748Z       - last_modified_time           = 1797595220721 -> null
+2026-12-18T12:21:32.8933368Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8933930Z       - num_bytes                    = 53958 -> null
+2026-12-18T12:21:32.8934410Z       - num_rows                     = 12 -> null
+2026-12-18T12:21:32.8935107Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8935669Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8936110Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8936537Z             [
+2026-12-18T12:21:32.8936811Z               - {
+2026-12-18T12:21:32.8937202Z                   - mode = "REQUIRED"
+2026-12-18T12:21:32.8937637Z                   - name = "_id"
+2026-12-18T12:21:32.8938065Z                   - type = "STRING"
+2026-12-18T12:21:32.8938360Z                 },
+2026-12-18T12:21:32.8938634Z               - {
+2026-12-18T12:21:32.8939038Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8939392Z                   - name = "_owner"
+2026-12-18T12:21:32.8939846Z                   - type = "STRING"
+2026-12-18T12:21:32.8940137Z                 },
+2026-12-18T12:21:32.8940537Z               - {
+2026-12-18T12:21:32.8940858Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8941322Z                   - name = "_createdDate"
+2026-12-18T12:21:32.8941683Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.8942155Z                 },
+2026-12-18T12:21:32.8942448Z               - {
+2026-12-18T12:21:32.8942776Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8943328Z                   - name = "_updatedDate"
+2026-12-18T12:21:32.8943743Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.8944045Z                 },
+2026-12-18T12:21:32.8944469Z               - {
+2026-12-18T12:21:32.8944782Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8945231Z                   - name = "title"
+2026-12-18T12:21:32.8945647Z                   - type = "STRING"
+2026-12-18T12:21:32.8946153Z                 },
+2026-12-18T12:21:32.8946421Z               - {
+2026-12-18T12:21:32.8946826Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8947175Z                   - name = "lead"
+2026-12-18T12:21:32.8947596Z                   - type = "STRING"
+2026-12-18T12:21:32.8947875Z                 },
+2026-12-18T12:21:32.8948140Z               - {
+2026-12-18T12:21:32.8948593Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8948946Z                   - name = "articleText"
+2026-12-18T12:21:32.8949394Z                   - type = "STRING"
+2026-12-18T12:21:32.8949674Z                 },
+2026-12-18T12:21:32.8950019Z               - {
+2026-12-18T12:21:32.8950374Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8950814Z                   - name = "metaDescription"
+2026-12-18T12:21:32.8951186Z                   - type = "STRING"
+2026-12-18T12:21:32.8951526Z                 },
+2026-12-18T12:21:32.8951824Z               - {
+2026-12-18T12:21:32.8952526Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.8952887Z                   - name = "keywords"
+2026-12-18T12:21:32.8953341Z                   - type = "STRING"
+2026-12-18T12:21:32.8953637Z                 },
+2026-12-18T12:21:32.8953984Z               - {
+2026-12-18T12:21:32.8954305Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8954725Z                   - name = "articleSlug"
+2026-12-18T12:21:32.8955131Z                   - type = "STRING"
+2026-12-18T12:21:32.8955482Z                 },
+2026-12-18T12:21:32.8955785Z               - {
+2026-12-18T12:21:32.8956103Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8956541Z                   - name = "articleLink"
+2026-12-18T12:21:32.8957251Z                   - type = "STRING"
+2026-12-18T12:21:32.8957536Z                 },
+2026-12-18T12:21:32.8957802Z               - {
+2026-12-18T12:21:32.8958246Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8958637Z                   - name = "knowledgeBaseLink"
+2026-12-18T12:21:32.8959097Z                   - type = "STRING"
+2026-12-18T12:21:32.8959377Z                 },
+2026-12-18T12:21:32.8959788Z               - {
+2026-12-18T12:21:32.8960100Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8960537Z                   - name = "category"
+2026-12-18T12:21:32.8960879Z                   - type = "STRING"
+2026-12-18T12:21:32.8961200Z                 },
+2026-12-18T12:21:32.8961502Z               - {
+2026-12-18T12:21:32.8961812Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8962364Z                   - name = "categorySlug"
+2026-12-18T12:21:32.8962736Z                   - type = "STRING"
+2026-12-18T12:21:32.8963106Z                 },
+2026-12-18T12:21:32.8963381Z               - {
+2026-12-18T12:21:32.8963744Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8964149Z                   - name = "categoryLink"
+2026-12-18T12:21:32.8964545Z                   - type = "STRING"
+2026-12-18T12:21:32.8964893Z                 },
+2026-12-18T12:21:32.8965162Z               - {
+2026-12-18T12:21:32.8965618Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8965976Z                   - name = "picture"
+2026-12-18T12:21:32.8966418Z                   - type = "STRING"
+2026-12-18T12:21:32.8966699Z                 },
+2026-12-18T12:21:32.8967018Z               - {
+2026-12-18T12:21:32.8967368Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8967762Z                   - name = "manualSort"
+2026-12-18T12:21:32.8968178Z                   - type = "STRING"
+2026-12-18T12:21:32.8968452Z                 },
+2026-12-18T12:21:32.8968754Z             ]
+2026-12-18T12:21:32.8969021Z         ) -> null
+2026-12-18T12:21:32.8970042Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_staging/tables/articles" -> null
+2026-12-18T12:21:32.8970862Z       - table_id                     = "articles" -> null
+2026-12-18T12:21:32.8971397Z       - terraform_labels             = {
+2026-12-18T12:21:32.8971795Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8972338Z         } -> null
+2026-12-18T12:21:32.8972723Z       - type                         = "TABLE" -> null
+2026-12-18T12:21:32.8973160Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.8973576Z     }
+2026-12-18T12:21:32.8973702Z 
+2026-12-18T12:21:32.8974218Z   # module.content_pipeline.google_bigquery_table.staging["blog_categories"] will be destroyed
+2026-12-18T12:21:32.8974979Z   - resource "google_bigquery_table" "staging" {
+2026-12-18T12:21:32.8975473Z       - creation_time                = 1797594910361 -> null
+2026-12-18T12:21:32.8976043Z       - dataset_id                   = "content_pipeline_dev_staging" -> null
+2026-12-18T12:21:32.8976602Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.8977171Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.8977650Z       - effective_labels             = {
+2026-12-18T12:21:32.8978048Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.8978419Z         } -> null
+2026-12-18T12:21:32.8978935Z       - etag                         = "1YGfDf4np4I0NWUrxaCXKQ==" -> null
+2026-12-18T12:21:32.8979751Z       - id                           = "projects/***/datasets/content_pipeline_dev_staging/tables/blog_categories" -> null
+2026-12-18T12:21:32.8980430Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.8980916Z       - labels                       = {} -> null
+2026-12-18T12:21:32.8981413Z       - last_modified_time           = 1797595210913 -> null
+2026-12-18T12:21:32.8981933Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.8982685Z       - num_bytes                    = 1287 -> null
+2026-12-18T12:21:32.8983149Z       - num_rows                     = 6 -> null
+2026-12-18T12:21:32.8983668Z       - project                      = "***" -> null
+2026-12-18T12:21:32.8984198Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.8984723Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.8985051Z             [
+2026-12-18T12:21:32.8985311Z               - {
+2026-12-18T12:21:32.8985633Z                   - mode = "REQUIRED"
+2026-12-18T12:21:32.8985985Z                   - name = "_id"
+2026-12-18T12:21:32.8986334Z                   - type = "STRING"
+2026-12-18T12:21:32.8986627Z                 },
+2026-12-18T12:21:32.8986886Z               - {
+2026-12-18T12:21:32.8987205Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8987562Z                   - name = "_updatedDate"
+2026-12-18T12:21:32.8987921Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.8988219Z                 },
+2026-12-18T12:21:32.8988472Z               - {
+2026-12-18T12:21:32.8988783Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8989132Z                   - name = "label"
+2026-12-18T12:21:32.8989490Z                   - type = "STRING"
+2026-12-18T12:21:32.8989773Z                 },
+2026-12-18T12:21:32.8990027Z               - {
+2026-12-18T12:21:32.8990336Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8990682Z                   - name = "title"
+2026-12-18T12:21:32.8991029Z                   - type = "STRING"
+2026-12-18T12:21:32.8991313Z                 },
+2026-12-18T12:21:32.8991569Z               - {
+2026-12-18T12:21:32.8991881Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8992434Z                   - name = "description"
+2026-12-18T12:21:32.8992800Z                   - type = "STRING"
+2026-12-18T12:21:32.8993095Z                 },
+2026-12-18T12:21:32.8993361Z               - {
+2026-12-18T12:21:32.8993683Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8994037Z                   - name = "slug"
+2026-12-18T12:21:32.8994588Z                   - type = "STRING"
+2026-12-18T12:21:32.8994877Z                 },
+2026-12-18T12:21:32.8995136Z               - {
+2026-12-18T12:21:32.8995459Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8995823Z                   - name = "language"
+2026-12-18T12:21:32.8996183Z                   - type = "STRING"
+2026-12-18T12:21:32.8996480Z                 },
+2026-12-18T12:21:32.8996747Z               - {
+2026-12-18T12:21:32.8997064Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8997418Z                   - name = "postCount"
+2026-12-18T12:21:32.8997890Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8998187Z                 },
+2026-12-18T12:21:32.8998441Z               - {
+2026-12-18T12:21:32.8998847Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.8999218Z                   - name = "displayPosition"
+2026-12-18T12:21:32.8999589Z                   - type = "INTEGER"
+2026-12-18T12:21:32.8999887Z                 },
+2026-12-18T12:21:32.9000144Z               - {
+2026-12-18T12:21:32.9000597Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.9001172Z                   - name = "translations"
+2026-12-18T12:21:32.9001743Z                   - type = "STRING"
+2026-12-18T12:21:32.9002233Z                 },
+2026-12-18T12:21:32.9002606Z             ]
+2026-12-18T12:21:32.9003082Z         ) -> null
+2026-12-18T12:21:32.9004882Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_staging/tables/blog_categories" -> null
+2026-12-18T12:21:32.9006031Z       - table_id                     = "blog_categories" -> null
+2026-12-18T12:21:32.9006865Z       - terraform_labels             = {
+2026-12-18T12:21:32.9007607Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9008250Z         } -> null
+2026-12-18T12:21:32.9008921Z       - type                         = "TABLE" -> null
+2026-12-18T12:21:32.9009668Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.9010067Z     }
+2026-12-18T12:21:32.9010196Z 
+2026-12-18T12:21:32.9010820Z   # module.content_pipeline.google_bigquery_table.staging["blog_posts"] will be destroyed
+2026-12-18T12:21:32.9011540Z   - resource "google_bigquery_table" "staging" {
+2026-12-18T12:21:32.9012235Z       - creation_time                = 1797594910031 -> null
+2026-12-18T12:21:32.9012818Z       - dataset_id                   = "content_pipeline_dev_staging" -> null
+2026-12-18T12:21:32.9013539Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.9014066Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.9104207Z       - effective_labels             = {
+2026-12-18T12:21:32.9105419Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9106077Z         } -> null
+2026-12-18T12:21:32.9106868Z       - etag                         = "q63sFKfjMm2owjrr5PXi+Q==" -> null
+2026-12-18T12:21:32.9108424Z       - id                           = "projects/***/datasets/content_pipeline_dev_staging/tables/blog_posts" -> null
+2026-12-18T12:21:32.9109558Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.9110280Z       - labels                       = {} -> null
+2026-12-18T12:21:32.9111178Z       - last_modified_time           = 1797595205773 -> null
+2026-12-18T12:21:32.9112230Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.9113444Z       - num_bytes                    = 236488 -> null
+2026-12-18T12:21:32.9114259Z       - num_rows                     = 75 -> null
+2026-12-18T12:21:32.9114916Z       - project                      = "***" -> null
+2026-12-18T12:21:32.9115395Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.9115843Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.9116184Z             [
+2026-12-18T12:21:32.9116474Z               - {
+2026-12-18T12:21:32.9116803Z                   - mode = "REQUIRED"
+2026-12-18T12:21:32.9117173Z                   - name = "_id"
+2026-12-18T12:21:32.9117529Z                   - type = "STRING"
+2026-12-18T12:21:32.9117960Z                 },
+2026-12-18T12:21:32.9118237Z               - {
+2026-12-18T12:21:32.9118564Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9118923Z                   - name = "title"
+2026-12-18T12:21:32.9119286Z                   - type = "STRING"
+2026-12-18T12:21:32.9119584Z                 },
+2026-12-18T12:21:32.9119854Z               - {
+2026-12-18T12:21:32.9120169Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9120540Z                   - name = "excerpt"
+2026-12-18T12:21:32.9120899Z                   - type = "STRING"
+2026-12-18T12:21:32.9121187Z                 },
+2026-12-18T12:21:32.9121458Z               - {
+2026-12-18T12:21:32.9121768Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9122344Z                   - name = "contentText"
+2026-12-18T12:21:32.9122740Z                   - type = "STRING"
+2026-12-18T12:21:32.9123045Z                 },
+2026-12-18T12:21:32.9123336Z               - {
+2026-12-18T12:21:32.9123660Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9124053Z                   - name = "firstPublishedDate"
+2026-12-18T12:21:32.9124445Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.9124743Z                 },
+2026-12-18T12:21:32.9125011Z               - {
+2026-12-18T12:21:32.9125321Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9125701Z                   - name = "lastPublishedDate"
+2026-12-18T12:21:32.9126082Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.9126377Z                 },
+2026-12-18T12:21:32.9126651Z               - {
+2026-12-18T12:21:32.9126959Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9127315Z                   - name = "url"
+2026-12-18T12:21:32.9127672Z                   - type = "STRING"
+2026-12-18T12:21:32.9127963Z                 },
+2026-12-18T12:21:32.9128235Z               - {
+2026-12-18T12:21:32.9128541Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9128893Z                   - name = "slug"
+2026-12-18T12:21:32.9129248Z                   - type = "STRING"
+2026-12-18T12:21:32.9129542Z                 },
+2026-12-18T12:21:32.9129810Z               - {
+2026-12-18T12:21:32.9130119Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9130481Z                   - name = "language"
+2026-12-18T12:21:32.9130839Z                   - type = "STRING"
+2026-12-18T12:21:32.9131132Z                 },
+2026-12-18T12:21:32.9131398Z               - {
+2026-12-18T12:21:32.9131713Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9132239Z                   - name = "memberId"
+2026-12-18T12:21:32.9132634Z                   - type = "STRING"
+2026-12-18T12:21:32.9132933Z                 },
+2026-12-18T12:21:32.9133413Z               - {
+2026-12-18T12:21:32.9133730Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9134143Z                   - name = "mostRecentContributorId"
+2026-12-18T12:21:32.9134554Z                   - type = "STRING"
+2026-12-18T12:21:32.9134852Z                 },
+2026-12-18T12:21:32.9135136Z               - {
+2026-12-18T12:21:32.9135452Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9135823Z                   - name = "contentId"
+2026-12-18T12:21:32.9136181Z                   - type = "STRING"
+2026-12-18T12:21:32.9136469Z                 },
+2026-12-18T12:21:32.9136740Z               - {
+2026-12-18T12:21:32.9137051Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.9137503Z                   - name = "categoryIds"
+2026-12-18T12:21:32.9137870Z                   - type = "STRING"
+2026-12-18T12:21:32.9138165Z                 },
+2026-12-18T12:21:32.9138434Z               - {
+2026-12-18T12:21:32.9138745Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.9139095Z                   - name = "tagIds"
+2026-12-18T12:21:32.9139442Z                   - type = "STRING"
+2026-12-18T12:21:32.9139726Z                 },
+2026-12-18T12:21:32.9139993Z               - {
+2026-12-18T12:21:32.9140305Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.9140671Z                   - name = "hashtags"
+2026-12-18T12:21:32.9141026Z                   - type = "STRING"
+2026-12-18T12:21:32.9141312Z                 },
+2026-12-18T12:21:32.9141580Z               - {
+2026-12-18T12:21:32.9141895Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.9142380Z                   - name = "relatedPostIds"
+2026-12-18T12:21:32.9142763Z                   - type = "STRING"
+2026-12-18T12:21:32.9143056Z                 },
+2026-12-18T12:21:32.9143326Z               - {
+2026-12-18T12:21:32.9143640Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.9144013Z                   - name = "pricingPlanIds"
+2026-12-18T12:21:32.9144392Z                   - type = "STRING"
+2026-12-18T12:21:32.9144683Z                 },
+2026-12-18T12:21:32.9144951Z               - {
+2026-12-18T12:21:32.9145257Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.9145626Z                   - name = "translations"
+2026-12-18T12:21:32.9145991Z                   - type = "STRING"
+2026-12-18T12:21:32.9146289Z                 },
+2026-12-18T12:21:32.9146554Z               - {
+2026-12-18T12:21:32.9146865Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.9147255Z                   - name = "internalCategoryIds"
+2026-12-18T12:21:32.9147634Z                   - type = "STRING"
+2026-12-18T12:21:32.9147928Z                 },
+2026-12-18T12:21:32.9148192Z               - {
+2026-12-18T12:21:32.9148509Z                   - mode = "REPEATED"
+2026-12-18T12:21:32.9148903Z                   - name = "internalRelatedPostIds"
+2026-12-18T12:21:32.9149291Z                   - type = "STRING"
+2026-12-18T12:21:32.9149581Z                 },
+2026-12-18T12:21:32.9149851Z               - {
+2026-12-18T12:21:32.9150157Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9150508Z                   - name = "featured"
+2026-12-18T12:21:32.9150866Z                   - type = "BOOLEAN"
+2026-12-18T12:21:32.9151159Z                 },
+2026-12-18T12:21:32.9151426Z               - {
+2026-12-18T12:21:32.9151741Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9152173Z                   - name = "pinned"
+2026-12-18T12:21:32.9152667Z                   - type = "BOOLEAN"
+2026-12-18T12:21:32.9152961Z                 },
+2026-12-18T12:21:32.9153238Z               - {
+2026-12-18T12:21:32.9153547Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9153711Z                   - name = "preview"
+2026-12-18T12:21:32.9153877Z                   - type = "BOOLEAN"
+2026-12-18T12:21:32.9153975Z                 },
+2026-12-18T12:21:32.9154110Z               - {
+2026-12-18T12:21:32.9154270Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9154460Z                   - name = "commentingEnabled"
+2026-12-18T12:21:32.9154622Z                   - type = "BOOLEAN"
+2026-12-18T12:21:32.9154722Z                 },
+2026-12-18T12:21:32.9154854Z               - {
+2026-12-18T12:21:32.9155094Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9155296Z                   - name = "hasUnpublishedChanges"
+2026-12-18T12:21:32.9155450Z                   - type = "BOOLEAN"
+2026-12-18T12:21:32.9155567Z                 },
+2026-12-18T12:21:32.9155704Z               - {
+2026-12-18T12:21:32.9155861Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9156028Z                   - name = "customExcerpt"
+2026-12-18T12:21:32.9156183Z                   - type = "BOOLEAN"
+2026-12-18T12:21:32.9156279Z                 },
+2026-12-18T12:21:32.9156413Z               - {
+2026-12-18T12:21:32.9156570Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9156741Z                   - name = "minutesToRead"
+2026-12-18T12:21:32.9156902Z                   - type = "INTEGER"
+2026-12-18T12:21:32.9156999Z                 },
+2026-12-18T12:21:32.9157133Z               - {
+2026-12-18T12:21:32.9157283Z                   - fields = [
+2026-12-18T12:21:32.9157434Z                       - {
+2026-12-18T12:21:32.9157608Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9157765Z                           - name = "views"
+2026-12-18T12:21:32.9157941Z                           - type = "INTEGER"
+2026-12-18T12:21:32.9158044Z                         },
+2026-12-18T12:21:32.9158188Z                       - {
+2026-12-18T12:21:32.9158363Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9158523Z                           - name = "likes"
+2026-12-18T12:21:32.9158691Z                           - type = "INTEGER"
+2026-12-18T12:21:32.9158791Z                         },
+2026-12-18T12:21:32.9158928Z                       - {
+2026-12-18T12:21:32.9159094Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9159265Z                           - name = "comments"
+2026-12-18T12:21:32.9159431Z                           - type = "INTEGER"
+2026-12-18T12:21:32.9159540Z                         },
+2026-12-18T12:21:32.9159672Z                       - {
+2026-12-18T12:21:32.9159839Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9160015Z                           - name = "totalRatings"
+2026-12-18T12:21:32.9160185Z                           - type = "INTEGER"
+2026-12-18T12:21:32.9160285Z                         },
+2026-12-18T12:21:32.9160430Z                       - {
+2026-12-18T12:21:32.9160600Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9160782Z                           - name = "averageRating"
+2026-12-18T12:21:32.9160950Z                           - type = "FLOAT"
+2026-12-18T12:21:32.9161054Z                         },
+2026-12-18T12:21:32.9161157Z                     ]
+2026-12-18T12:21:32.9161329Z                   - mode   = "NULLABLE"
+2026-12-18T12:21:32.9161557Z                   - name   = "metrics"
+2026-12-18T12:21:32.9161724Z                   - type   = "RECORD"
+2026-12-18T12:21:32.9161820Z                 },
+2026-12-18T12:21:32.9161954Z               - {
+2026-12-18T12:21:32.9162953Z                   - fields = [
+2026-12-18T12:21:32.9163176Z                       - {
+2026-12-18T12:21:32.9163355Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9163528Z                           - name = "views"
+2026-12-18T12:21:32.9163699Z                           - type = "INTEGER"
+2026-12-18T12:21:32.9163801Z                         },
+2026-12-18T12:21:32.9163945Z                       - {
+2026-12-18T12:21:32.9164116Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9164395Z                           - name = "likes"
+2026-12-18T12:21:32.9164562Z                           - type = "INTEGER"
+2026-12-18T12:21:32.9164674Z                         },
+2026-12-18T12:21:32.9164822Z                       - {
+2026-12-18T12:21:32.9164995Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9165166Z                           - name = "comments"
+2026-12-18T12:21:32.9165340Z                           - type = "INTEGER"
+2026-12-18T12:21:32.9165450Z                         },
+2026-12-18T12:21:32.9165555Z                     ]
+2026-12-18T12:21:32.9165729Z                   - mode   = "NULLABLE"
+2026-12-18T12:21:32.9165905Z                   - name   = "postCountInfo"
+2026-12-18T12:21:32.9166065Z                   - type   = "RECORD"
+2026-12-18T12:21:32.9166160Z                 },
+2026-12-18T12:21:32.9166286Z               - {
+2026-12-18T12:21:32.9166439Z                   - fields = [
+2026-12-18T12:21:32.9166578Z                       - {
+2026-12-18T12:21:32.9166741Z                           - fields = [
+2026-12-18T12:21:32.9166891Z                               - {
+2026-12-18T12:21:32.9167074Z                                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9167252Z                                   - name = "image"
+2026-12-18T12:21:32.9167429Z                                   - type = "STRING"
+2026-12-18T12:21:32.9167534Z                                 },
+2026-12-18T12:21:32.9167637Z                             ]
+2026-12-18T12:21:32.9167810Z                           - mode   = "NULLABLE"
+2026-12-18T12:21:32.9167985Z                           - name   = "wixMedia"
+2026-12-18T12:21:32.9168147Z                           - type   = "RECORD"
+2026-12-18T12:21:32.9168247Z                         },
+2026-12-18T12:21:32.9168391Z                       - {
+2026-12-18T12:21:32.9168559Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9168741Z                           - name = "displayed"
+2026-12-18T12:21:32.9168909Z                           - type = "BOOLEAN"
+2026-12-18T12:21:32.9169012Z                         },
+2026-12-18T12:21:32.9169152Z                       - {
+2026-12-18T12:21:32.9169320Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9169485Z                           - name = "custom"
+2026-12-18T12:21:32.9169652Z                           - type = "BOOLEAN"
+2026-12-18T12:21:32.9169749Z                         },
+2026-12-18T12:21:32.9169878Z                       - {
+2026-12-18T12:21:32.9170047Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9170211Z                           - name = "altText"
+2026-12-18T12:21:32.9170383Z                           - type = "STRING"
+2026-12-18T12:21:32.9170486Z                         },
+2026-12-18T12:21:32.9170658Z                     ]
+2026-12-18T12:21:32.9170825Z                   - mode   = "NULLABLE"
+2026-12-18T12:21:32.9170987Z                   - name   = "media"
+2026-12-18T12:21:32.9171147Z                   - type   = "RECORD"
+2026-12-18T12:21:32.9171244Z                 },
+2026-12-18T12:21:32.9171338Z             ]
+2026-12-18T12:21:32.9171477Z         ) -> null
+2026-12-18T12:21:32.9172413Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_staging/tables/blog_posts" -> null
+2026-12-18T12:21:32.9172666Z       - table_id                     = "blog_posts" -> null
+2026-12-18T12:21:32.9172846Z       - terraform_labels             = {
+2026-12-18T12:21:32.9173049Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9173260Z         } -> null
+2026-12-18T12:21:32.9173491Z       - type                         = "TABLE" -> null
+2026-12-18T12:21:32.9173679Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.9173773Z     }
+2026-12-18T12:21:32.9173782Z 
+2026-12-18T12:21:32.9174178Z   # module.content_pipeline.google_bigquery_table.staging["blog_tags"] will be destroyed
+2026-12-18T12:21:32.9174394Z   - resource "google_bigquery_table" "staging" {
+2026-12-18T12:21:32.9174647Z       - creation_time                = 1797594910024 -> null
+2026-12-18T12:21:32.9174946Z       - dataset_id                   = "content_pipeline_dev_staging" -> null
+2026-12-18T12:21:32.9175190Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.9175429Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.9175610Z       - effective_labels             = {
+2026-12-18T12:21:32.9175818Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9175955Z         } -> null
+2026-12-18T12:21:32.9176229Z       - etag                         = "C5rMPoWcK6R/DcHfVhQ8lA==" -> null
+2026-12-18T12:21:32.9176724Z       - id                           = "projects/***/datasets/content_pipeline_dev_staging/tables/blog_tags" -> null
+2026-12-18T12:21:32.9176969Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.9177186Z       - labels                       = {} -> null
+2026-12-18T12:21:32.9177437Z       - last_modified_time           = 1797595207799 -> null
+2026-12-18T12:21:32.9177689Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.9177910Z       - num_bytes                    = 1130 -> null
+2026-12-18T12:21:32.9178129Z       - num_rows                     = 11 -> null
+2026-12-18T12:21:32.9178403Z       - project                      = "***" -> null
+2026-12-18T12:21:32.9178612Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.9178806Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.9178900Z             [
+2026-12-18T12:21:32.9179038Z               - {
+2026-12-18T12:21:32.9179200Z                   - mode = "REQUIRED"
+2026-12-18T12:21:32.9179355Z                   - name = "_id"
+2026-12-18T12:21:32.9179517Z                   - type = "STRING"
+2026-12-18T12:21:32.9179610Z                 },
+2026-12-18T12:21:32.9179746Z               - {
+2026-12-18T12:21:32.9179906Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9180077Z                   - name = "_createdDate"
+2026-12-18T12:21:32.9180321Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.9180414Z                 },
+2026-12-18T12:21:32.9180553Z               - {
+2026-12-18T12:21:32.9180709Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9180874Z                   - name = "_updatedDate"
+2026-12-18T12:21:32.9181037Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.9181130Z                 },
+2026-12-18T12:21:32.9181263Z               - {
+2026-12-18T12:21:32.9181420Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9181576Z                   - name = "label"
+2026-12-18T12:21:32.9181733Z                   - type = "STRING"
+2026-12-18T12:21:32.9181827Z                 },
+2026-12-18T12:21:32.9181958Z               - {
+2026-12-18T12:21:32.9182398Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9182621Z                   - name = "slug"
+2026-12-18T12:21:32.9182782Z                   - type = "STRING"
+2026-12-18T12:21:32.9182877Z                 },
+2026-12-18T12:21:32.9183011Z               - {
+2026-12-18T12:21:32.9183168Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9183327Z                   - name = "language"
+2026-12-18T12:21:32.9183484Z                   - type = "STRING"
+2026-12-18T12:21:32.9183576Z                 },
+2026-12-18T12:21:32.9183713Z               - {
+2026-12-18T12:21:32.9183869Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9184031Z                   - name = "postCount"
+2026-12-18T12:21:32.9184180Z                   - type = "INTEGER"
+2026-12-18T12:21:32.9184276Z                 },
+2026-12-18T12:21:32.9184408Z               - {
+2026-12-18T12:21:32.9184571Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9184758Z                   - name = "publishedPostCount"
+2026-12-18T12:21:32.9184921Z                   - type = "INTEGER"
+2026-12-18T12:21:32.9185016Z                 },
+2026-12-18T12:21:32.9185111Z             ]
+2026-12-18T12:21:32.9185249Z         ) -> null
+2026-12-18T12:21:32.9185947Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_staging/tables/blog_tags" -> null
+2026-12-18T12:21:32.9186189Z       - table_id                     = "blog_tags" -> null
+2026-12-18T12:21:32.9186366Z       - terraform_labels             = {
+2026-12-18T12:21:32.9186566Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9186700Z         } -> null
+2026-12-18T12:21:32.9186921Z       - type                         = "TABLE" -> null
+2026-12-18T12:21:32.9187105Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.9187196Z     }
+2026-12-18T12:21:32.9187205Z 
+2026-12-18T12:21:32.9187587Z   # module.content_pipeline.google_bigquery_table.staging["members"] will be destroyed
+2026-12-18T12:21:32.9187799Z   - resource "google_bigquery_table" "staging" {
+2026-12-18T12:21:32.9188046Z       - creation_time                = 1797594910031 -> null
+2026-12-18T12:21:32.9188339Z       - dataset_id                   = "content_pipeline_dev_staging" -> null
+2026-12-18T12:21:32.9188583Z       - deletion_policy              = "DELETE" -> null
+2026-12-18T12:21:32.9188821Z       - deletion_protection          = false -> null
+2026-12-18T12:21:32.9188993Z       - effective_labels             = {
+2026-12-18T12:21:32.9189194Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9189335Z         } -> null
+2026-12-18T12:21:32.9189609Z       - etag                         = "tCFnGVSd9cuoXcW531tgsQ==" -> null
+2026-12-18T12:21:32.9190201Z       - id                           = "projects/***/datasets/content_pipeline_dev_staging/tables/members" -> null
+2026-12-18T12:21:32.9190450Z       - ignore_auto_generated_schema = false -> null
+2026-12-18T12:21:32.9190678Z       - labels                       = {} -> null
+2026-12-18T12:21:32.9190933Z       - last_modified_time           = 1797595212804 -> null
+2026-12-18T12:21:32.9191185Z       - location                     = "europe-west1" -> null
+2026-12-18T12:21:32.9191405Z       - num_bytes                    = 783 -> null
+2026-12-18T12:21:32.9191624Z       - num_rows                     = 5 -> null
+2026-12-18T12:21:32.9191961Z       - project                      = "***" -> null
+2026-12-18T12:21:32.9192289Z       - resource_tags                = {} -> null
+2026-12-18T12:21:32.9192520Z       - schema                       = jsonencode(
+2026-12-18T12:21:32.9192641Z             [
+2026-12-18T12:21:32.9192834Z               - {
+2026-12-18T12:21:32.9193109Z                   - mode = "REQUIRED"
+2026-12-18T12:21:32.9193359Z                   - name = "_id"
+2026-12-18T12:21:32.9193623Z                   - type = "STRING"
+2026-12-18T12:21:32.9193784Z                 },
+2026-12-18T12:21:32.9194010Z               - {
+2026-12-18T12:21:32.9194301Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9194615Z                   - name = "_createdDate"
+2026-12-18T12:21:32.9194909Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.9195074Z                 },
+2026-12-18T12:21:32.9195289Z               - {
+2026-12-18T12:21:32.9195544Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9195819Z                   - name = "_updatedDate"
+2026-12-18T12:21:32.9196087Z                   - type = "TIMESTAMP"
+2026-12-18T12:21:32.9196250Z                 },
+2026-12-18T12:21:32.9196459Z               - {
+2026-12-18T12:21:32.9196725Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9196991Z                   - name = "contactId"
+2026-12-18T12:21:32.9197251Z                   - type = "STRING"
+2026-12-18T12:21:32.9197405Z                 },
+2026-12-18T12:21:32.9197628Z               - {
+2026-12-18T12:21:32.9197884Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9198135Z                   - name = "status"
+2026-12-18T12:21:32.9198380Z                   - type = "STRING"
+2026-12-18T12:21:32.9198554Z                 },
+2026-12-18T12:21:32.9198771Z               - {
+2026-12-18T12:21:32.9199037Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9199326Z                   - name = "privacyStatus"
+2026-12-18T12:21:32.9199578Z                   - type = "STRING"
+2026-12-18T12:21:32.9199730Z                 },
+2026-12-18T12:21:32.9199938Z               - {
+2026-12-18T12:21:32.9200199Z                   - mode = "NULLABLE"
+2026-12-18T12:21:32.9200498Z                   - name = "activityStatus"
+2026-12-18T12:21:32.9200761Z                   - type = "STRING"
+2026-12-18T12:21:32.9200916Z                 },
+2026-12-18T12:21:32.9201121Z               - {
+2026-12-18T12:21:32.9201373Z                   - fields = [
+2026-12-18T12:21:32.9201613Z                       - {
+2026-12-18T12:21:32.9201910Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9202336Z                           - name = "nickname"
+2026-12-18T12:21:32.9202806Z                           - type = "STRING"
+2026-12-18T12:21:32.9202968Z                         },
+2026-12-18T12:21:32.9203201Z                       - {
+2026-12-18T12:21:32.9203468Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9203735Z                           - name = "slug"
+2026-12-18T12:21:32.9204010Z                           - type = "STRING"
+2026-12-18T12:21:32.9204171Z                         },
+2026-12-18T12:21:32.9204395Z                       - {
+2026-12-18T12:21:32.9204670Z                           - mode = "NULLABLE"
+2026-12-18T12:21:32.9204942Z                           - name = "title"
+2026-12-18T12:21:32.9205212Z                           - type = "STRING"
+2026-12-18T12:21:32.9205371Z                         },
+2026-12-18T12:21:32.9205647Z                     ]
+2026-12-18T12:21:32.9205916Z                   - mode   = "NULLABLE"
+2026-12-18T12:21:32.9206182Z                   - name   = "profile"
+2026-12-18T12:21:32.9206444Z                   - type   = "RECORD"
+2026-12-18T12:21:32.9206598Z                 },
+2026-12-18T12:21:32.9206745Z             ]
+2026-12-18T12:21:32.9206959Z         ) -> null
+2026-12-18T12:21:32.9208208Z       - self_link                    = "https://bigquery.googleapis.com/bigquery/v2/projects/***/datasets/content_pipeline_dev_staging/tables/members" -> null
+2026-12-18T12:21:32.9208604Z       - table_id                     = "members" -> null
+2026-12-18T12:21:32.9208897Z       - terraform_labels             = {
+2026-12-18T12:21:32.9209240Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9209457Z         } -> null
+2026-12-18T12:21:32.9209858Z       - type                         = "TABLE" -> null
+2026-12-18T12:21:32.9210155Z         # (4 unchanged attributes hidden)
+2026-12-18T12:21:32.9210336Z     }
+2026-12-18T12:21:32.9210346Z 
+2026-12-18T12:21:32.9211096Z   # module.content_pipeline.google_cloud_run_v2_service_iam_member.trigger_invoker will be destroyed
+2026-12-18T12:21:32.9211595Z   - resource "google_cloud_run_v2_service_iam_member" "trigger_invoker" {
+2026-12-18T12:21:32.9212141Z       - etag     = "BwZi5zpchr0=" -> null
+2026-12-18T12:21:32.9213922Z       - id       = "projects/***/locations/europe-west1/services/content-pipeline-dev-processor/roles/run.invoker/serviceAccount:content-pipeline-dev-trigger@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9214285Z       - location = "europe-west1" -> null
+2026-12-18T12:21:32.9215186Z       - member   = "serviceAccount:content-pipeline-dev-trigger@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9216098Z       - name     = "projects/***/locations/europe-west1/services/content-pipeline-dev-processor" -> null
+2026-12-18T12:21:32.9216506Z       - project  = "***" -> null
+2026-12-18T12:21:32.9216866Z       - role     = "roles/run.invoker" -> null
+2026-12-18T12:21:32.9217014Z     }
+2026-12-18T12:21:32.9217022Z 
+2026-12-18T12:21:32.9217700Z   # module.content_pipeline.google_cloudfunctions2_function.processor will be destroyed
+2026-12-18T12:21:32.9218140Z   - resource "google_cloudfunctions2_function" "processor" {
+2026-12-18T12:21:32.9218491Z       - deletion_policy  = "DELETE" -> null
+2026-12-18T12:21:32.9218737Z       - effective_labels = {
+2026-12-18T12:21:32.9219070Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9219307Z         } -> null
+2026-12-18T12:21:32.9219647Z       - environment      = "GEN_2" -> null
+2026-12-18T12:21:32.9220789Z       - id               = "projects/***/locations/europe-west1/functions/content-pipeline-dev-processor" -> null
+2026-12-18T12:21:32.9221114Z       - labels           = {} -> null
+2026-12-18T12:21:32.9221487Z       - location         = "europe-west1" -> null
+2026-12-18T12:21:32.9221961Z       - name             = "content-pipeline-dev-processor" -> null
+2026-12-18T12:21:32.9222494Z       - project          = "***" -> null
+2026-12-18T12:21:32.9222841Z       - state            = "ACTIVE" -> null
+2026-12-18T12:21:32.9223085Z       - terraform_labels = {
+2026-12-18T12:21:32.9223427Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9223846Z         } -> null
+2026-12-18T12:21:32.9224317Z       - update_time      = "2026-12-18T11:58:27.216834041Z" -> null
+2026-12-18T12:21:32.9225264Z       - url              = "https://europe-west1-***.cloudfunctions.net/content-pipeline-dev-processor" -> null
+2026-12-18T12:21:32.9225576Z         # (2 unchanged attributes hidden)
+2026-12-18T12:21:32.9225584Z 
+2026-12-18T12:21:32.9225824Z       - build_config {
+2026-12-18T12:21:32.9226772Z           - build                 = "projects/***/locations/europe-west1/builds/9253cdaa-8c18-49d1-ab62-0a5dd9a42ae1" -> null
+2026-12-18T12:21:32.9227327Z           - docker_repository     = "projects/***/locations/europe-west1/repositories/gcf-artifacts" -> null
+2026-12-18T12:21:32.9227712Z           - entry_point           = "handle_event" -> null
+2026-12-18T12:21:32.9228064Z           - environment_variables = {} -> null
+2026-12-18T12:21:32.9228343Z           - runtime               = "python314" -> null
+2026-12-18T12:21:32.9229035Z           - service_account       = "projects/***/serviceAccounts/content-pipeline-dev-build@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9229231Z             # (1 unchanged attribute hidden)
+2026-12-18T12:21:32.9229237Z 
+2026-12-18T12:21:32.9229409Z           - automatic_update_policy {}
+2026-12-18T12:21:32.9229415Z 
+2026-12-18T12:21:32.9229616Z           - source {
+2026-12-18T12:21:32.9229867Z               - storage_source {
+2026-12-18T12:21:32.9230364Z                   - bucket     = "content-pipeline-dev-source-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9230736Z                   - generation = 1797595050048715 -> null
+2026-12-18T12:21:32.9231184Z                   - object     = "function-16fe2e7d0d5491eaec7c8d08ecb0bdee.zip" -> null
+2026-12-18T12:21:32.9231351Z                 }
+2026-12-18T12:21:32.9231489Z             }
+2026-12-18T12:21:32.9231616Z         }
+2026-12-18T12:21:32.9231622Z 
+2026-12-18T12:21:32.9231784Z       - event_trigger {
+2026-12-18T12:21:32.9232328Z           - event_type            = "google.cloud.storage.object.v1.finalized" -> null
+2026-12-18T12:21:32.9232955Z           - pubsub_topic          = "projects/***/topics/eventarc-europe-west1-content-pipeline-dev-processor-826356-363" -> null
+2026-12-18T12:21:32.9233222Z           - retry_policy          = "RETRY_POLICY_RETRY" -> null
+2026-12-18T12:21:32.9233731Z           - service_account_email = "content-pipeline-dev-trigger@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9234294Z           - trigger               = "projects/***/locations/europe-west1/triggers/content-pipeline-dev-processor-826356" -> null
+2026-12-18T12:21:32.9234554Z           - trigger_region        = "europe-west1" -> null
+2026-12-18T12:21:32.9234724Z 
+2026-12-18T12:21:32.9234881Z           - event_filters {
+2026-12-18T12:21:32.9235095Z               - attribute = "bucket" -> null
+2026-12-18T12:21:32.9235397Z               - value     = "content-pipeline-dev-data-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9235585Z                 # (1 unchanged attribute hidden)
+2026-12-18T12:21:32.9235682Z             }
+2026-12-18T12:21:32.9235776Z         }
+2026-12-18T12:21:32.9235781Z 
+2026-12-18T12:21:32.9235933Z       - service_config {
+2026-12-18T12:21:32.9236198Z           - all_traffic_on_latest_revision   = true -> null
+2026-12-18T12:21:32.9236459Z           - available_cpu                    = "0.1666" -> null
+2026-12-18T12:21:32.9236784Z           - available_memory                 = "256M" -> null
+2026-12-18T12:21:32.9236976Z           - environment_variables            = {
+2026-12-18T12:21:32.9237177Z               - "BQ_LOCATION"      = "europe-west1"
+2026-12-18T12:21:32.9237357Z               - "LOG_EXECUTION_ID" = "true"
+2026-12-18T12:21:32.9237597Z               - "STAGING_DATASET"  = "content_pipeline_dev_staging"
+2026-12-18T12:21:32.9237740Z             } -> null
+2026-12-18T12:21:32.9238033Z           - ingress_settings                 = "ALLOW_INTERNAL_ONLY" -> null
+2026-12-18T12:21:32.9238273Z           - max_instance_count               = 2 -> null
+2026-12-18T12:21:32.9238505Z           - max_instance_request_concurrency = 1 -> null
+2026-12-18T12:21:32.9238738Z           - min_instance_count               = 0 -> null
+2026-12-18T12:21:32.9239311Z           - service                          = "projects/***/locations/europe-west1/services/content-pipeline-dev-processor" -> null
+2026-12-18T12:21:32.9239827Z           - service_account_email            = "content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9240069Z           - timeout_seconds                  = 300 -> null
+2026-12-18T12:21:32.9240558Z           - uri                              = "https://content-pipeline-dev-processor-YOUR_SERVICE_HASH-ew.a.run.app" -> null
+2026-12-18T12:21:32.9240746Z             # (5 unchanged attributes hidden)
+2026-12-18T12:21:32.9240836Z         }
+2026-12-18T12:21:32.9240920Z     }
+2026-12-18T12:21:32.9240935Z 
+2026-12-18T12:21:32.9241322Z   # module.content_pipeline.google_monitoring_alert_policy.function_error will be destroyed
+2026-12-18T12:21:32.9241577Z   - resource "google_monitoring_alert_policy" "function_error" {
+2026-12-18T12:21:32.9241790Z       - combiner              = "OR" -> null
+2026-12-18T12:21:32.9241956Z       - creation_record       = [
+2026-12-18T12:21:32.9242267Z           - {
+2026-12-18T12:21:32.9242514Z               - mutate_time = "2026-12-18T11:58:34.587418447Z"
+2026-12-18T12:21:32.9242926Z               - mutated_by  = "***"
+2026-12-18T12:21:32.9243024Z             },
+2026-12-18T12:21:32.9243170Z         ] -> null
+2026-12-18T12:21:32.9243402Z       - deletion_policy       = "DELETE" -> null
+2026-12-18T12:21:32.9243723Z       - display_name          = "content-pipeline-dev function errors" -> null
+2026-12-18T12:21:32.9243928Z       - enabled               = true -> null
+2026-12-18T12:21:32.9244325Z       - id                    = "projects/***/alertPolicies/9474482802641202194" -> null
+2026-12-18T12:21:32.9244728Z       - name                  = "projects/***/alertPolicies/9474482802641202194" -> null
+2026-12-18T12:21:32.9244974Z       - notification_channels = [
+2026-12-18T12:21:32.9245291Z           - "projects/***/notificationChannels/16786738827288902756",
+2026-12-18T12:21:32.9245435Z         ] -> null
+2026-12-18T12:21:32.9245684Z       - project               = "***" -> null
+2026-12-18T12:21:32.9245896Z       - severity              = "ERROR" -> null
+2026-12-18T12:21:32.9246099Z       - user_labels           = {} -> null
+2026-12-18T12:21:32.9246105Z 
+2026-12-18T12:21:32.9246257Z       - alert_strategy {
+2026-12-18T12:21:32.9246481Z           - auto_close           = "1800s" -> null
+2026-12-18T12:21:32.9246700Z           - notification_prompts = [] -> null
+2026-12-18T12:21:32.9246768Z 
+2026-12-18T12:21:32.9246937Z           - notification_rate_limit {
+2026-12-18T12:21:32.9247137Z               - period = "300s" -> null
+2026-12-18T12:21:32.9247229Z             }
+2026-12-18T12:21:32.9247322Z         }
+2026-12-18T12:21:32.9247326Z 
+2026-12-18T12:21:32.9247465Z       - conditions {
+2026-12-18T12:21:32.9247749Z           - display_name = "An ERROR log from the function" -> null
+2026-12-18T12:21:32.9248264Z           - name         = "projects/***/alertPolicies/9474482802641202194/conditions/9474482802641201615" -> null
+2026-12-18T12:21:32.9248270Z 
+2026-12-18T12:21:32.9248438Z           - condition_matched_log {
+2026-12-18T12:21:32.9248610Z               - filter           = <<-EOT
+2026-12-18T12:21:32.9248739Z                     resource.type="cloud_run_revision"
+2026-12-18T12:21:32.9248959Z                     resource.labels.service_name="content-pipeline-dev-processor"
+2026-12-18T12:21:32.9249080Z                     severity>=ERROR
+2026-12-18T12:21:32.9249233Z                 EOT -> null
+2026-12-18T12:21:32.9249445Z               - label_extractors = {} -> null
+2026-12-18T12:21:32.9249546Z             }
+2026-12-18T12:21:32.9249638Z         }
+2026-12-18T12:21:32.9249643Z 
+2026-12-18T12:21:32.9249793Z       - documentation {
+2026-12-18T12:21:32.9250390Z           - content   = "The content pipeline function logged an error. Open Logs Explorer with this policy's filter to see the failed check or load." -> null
+2026-12-18T12:21:32.9250608Z           - mime_type = "text/markdown" -> null
+2026-12-18T12:21:32.9250793Z             # (1 unchanged attribute hidden)
+2026-12-18T12:21:32.9250888Z         }
+2026-12-18T12:21:32.9250980Z     }
+2026-12-18T12:21:32.9250985Z 
+2026-12-18T12:21:32.9251367Z   # module.content_pipeline.google_monitoring_notification_channel.email will be destroyed
+2026-12-18T12:21:32.9251628Z   - resource "google_monitoring_notification_channel" "email" {
+2026-12-18T12:21:32.9251849Z       - deletion_policy     = "DELETE" -> null
+2026-12-18T12:21:32.9252278Z       - display_name        = "content-pipeline-dev alert email" -> null
+2026-12-18T12:21:32.9252555Z       - enabled             = true -> null
+2026-12-18T12:21:32.9252772Z       - force_delete        = false -> null
+2026-12-18T12:21:32.9253206Z       - id                  = "projects/***/notificationChannels/16786738827288902756" -> null
+2026-12-18T12:21:32.9253366Z       - labels              = {
+2026-12-18T12:21:32.9253556Z           - "email_address" = (sensitive value)
+2026-12-18T12:21:32.9253695Z         } -> null
+2026-12-18T12:21:32.9254126Z       - name                = "projects/***/notificationChannels/16786738827288902756" -> null
+2026-12-18T12:21:32.9254459Z       - project             = "***" -> null
+2026-12-18T12:21:32.9254663Z       - type                = "email" -> null
+2026-12-18T12:21:32.9254864Z       - user_labels         = {} -> null
+2026-12-18T12:21:32.9255046Z         # (2 unchanged attributes hidden)
+2026-12-18T12:21:32.9255138Z     }
+2026-12-18T12:21:32.9255143Z 
+2026-12-18T12:21:32.9255533Z   # module.content_pipeline.google_project_iam_member.build_source_reader will be destroyed
+2026-12-18T12:21:32.9255790Z   - resource "google_project_iam_member" "build_source_reader" {
+2026-12-18T12:21:32.9255992Z       - etag    = "BwZi5y7tAHY=" -> null
+2026-12-18T12:21:32.9256139Z       - id      = <<-EOT
+2026-12-18T12:21:32.9257154Z             ***/roles/storage.objectViewer/serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com/content-pipeline-dev-build-source-buckets/Read objects in the function's source buckets only./resource.name.startsWith("projects/_/buckets/gcf-v2-sources-") ||
+2026-12-18T12:21:32.9257497Z             resource.name.startsWith("projects/_/buckets/content-pipeline-dev-source-YOUR_SUFFIX/")
+2026-12-18T12:21:32.9257643Z         EOT -> null
+2026-12-18T12:21:32.9258134Z       - member  = "serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9258360Z       - project = "***" -> null
+2026-12-18T12:21:32.9258600Z       - role    = "roles/storage.objectViewer" -> null
+2026-12-18T12:21:32.9258606Z 
+2026-12-18T12:21:32.9258748Z       - condition {
+2026-12-18T12:21:32.9259105Z           - description = "Read objects in the function's source buckets only." -> null
+2026-12-18T12:21:32.9259273Z           - expression  = <<-EOT
+2026-12-18T12:21:32.9259484Z                 resource.name.startsWith("projects/_/buckets/gcf-v2-sources-") ||
+2026-12-18T12:21:32.9259767Z                 resource.name.startsWith("projects/_/buckets/content-pipeline-dev-source-YOUR_SUFFIX/")
+2026-12-18T12:21:32.9259915Z             EOT -> null
+2026-12-18T12:21:32.9260248Z           - title       = "content-pipeline-dev-build-source-buckets" -> null
+2026-12-18T12:21:32.9260345Z         }
+2026-12-18T12:21:32.9260445Z     }
+2026-12-18T12:21:32.9260450Z 
+2026-12-18T12:21:32.9260893Z   # module.content_pipeline.google_project_iam_member.pipeline["build_artifact_writer"] will be destroyed
+2026-12-18T12:21:32.9261109Z   - resource "google_project_iam_member" "pipeline" {
+2026-12-18T12:21:32.9261315Z       - etag    = "BwZi5y7tAHY=" -> null
+2026-12-18T12:21:32.9262004Z       - id      = "***/roles/artifactregistry.writer/serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9262677Z       - member  = "serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9262908Z       - project = "***" -> null
+2026-12-18T12:21:32.9263164Z       - role    = "roles/artifactregistry.writer" -> null
+2026-12-18T12:21:32.9263259Z     }
+2026-12-18T12:21:32.9263264Z 
+2026-12-18T12:21:32.9263690Z   # module.content_pipeline.google_project_iam_member.pipeline["build_log_writer"] will be destroyed
+2026-12-18T12:21:32.9263911Z   - resource "google_project_iam_member" "pipeline" {
+2026-12-18T12:21:32.9264116Z       - etag    = "BwZi5y7tAHY=" -> null
+2026-12-18T12:21:32.9264762Z       - id      = "***/roles/logging.logWriter/serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9265281Z       - member  = "serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9265631Z       - project = "***" -> null
+2026-12-18T12:21:32.9265867Z       - role    = "roles/logging.logWriter" -> null
+2026-12-18T12:21:32.9265956Z     }
+2026-12-18T12:21:32.9265961Z 
+2026-12-18T12:21:32.9266384Z   # module.content_pipeline.google_project_iam_member.pipeline["runtime_job_user"] will be destroyed
+2026-12-18T12:21:32.9266605Z   - resource "google_project_iam_member" "pipeline" {
+2026-12-18T12:21:32.9266807Z       - etag    = "BwZi5y7tAHY=" -> null
+2026-12-18T12:21:32.9267463Z       - id      = "***/roles/bigquery.jobUser/serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9268030Z       - member  = "serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9268254Z       - project = "***" -> null
+2026-12-18T12:21:32.9268484Z       - role    = "roles/bigquery.jobUser" -> null
+2026-12-18T12:21:32.9268576Z     }
+2026-12-18T12:21:32.9268581Z 
+2026-12-18T12:21:32.9269031Z   # module.content_pipeline.google_project_iam_member.pipeline["trigger_event_receiver"] will be destroyed
+2026-12-18T12:21:32.9269247Z   - resource "google_project_iam_member" "pipeline" {
+2026-12-18T12:21:32.9269444Z       - etag    = "BwZi5y7tAHY=" -> null
+2026-12-18T12:21:32.9270118Z       - id      = "***/roles/eventarc.eventReceiver/serviceAccount:content-pipeline-dev-trigger@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9270603Z       - member  = "serviceAccount:content-pipeline-dev-trigger@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9270834Z       - project = "***" -> null
+2026-12-18T12:21:32.9271083Z       - role    = "roles/eventarc.eventReceiver" -> null
+2026-12-18T12:21:32.9271175Z     }
+2026-12-18T12:21:32.9271180Z 
+2026-12-18T12:21:32.9271555Z   # module.content_pipeline.google_service_account.pipeline["build"] will be destroyed
+2026-12-18T12:21:32.9271771Z   - resource "google_service_account" "pipeline" {
+2026-12-18T12:21:32.9272206Z       - account_id      = "content-pipeline-dev-build" -> null
+2026-12-18T12:21:32.9272537Z       - deletion_policy = "DELETE" -> null
+2026-12-18T12:21:32.9272749Z       - disabled        = false -> null
+2026-12-18T12:21:32.9273065Z       - display_name    = "Content pipeline: function build (dev)" -> null
+2026-12-18T12:21:32.9273520Z       - email           = "content-pipeline-dev-build@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9274136Z       - id              = "projects/***/serviceAccounts/content-pipeline-dev-build@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9274637Z       - member          = "serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9275248Z       - name            = "projects/***/serviceAccounts/content-pipeline-dev-build@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9275511Z       - project         = "***" -> null
+2026-12-18T12:21:32.9275758Z       - unique_id       = "112828518242570692240" -> null
+2026-12-18T12:21:32.9275940Z         # (1 unchanged attribute hidden)
+2026-12-18T12:21:32.9276032Z     }
+2026-12-18T12:21:32.9276038Z 
+2026-12-18T12:21:32.9276425Z   # module.content_pipeline.google_service_account.pipeline["runtime"] will be destroyed
+2026-12-18T12:21:32.9276638Z   - resource "google_service_account" "pipeline" {
+2026-12-18T12:21:32.9277000Z       - account_id      = "content-pipeline-dev-runtime" -> null
+2026-12-18T12:21:32.9277212Z       - deletion_policy = "DELETE" -> null
+2026-12-18T12:21:32.9277413Z       - disabled        = false -> null
+2026-12-18T12:21:32.9277733Z       - display_name    = "Content pipeline: function runtime (dev)" -> null
+2026-12-18T12:21:32.9278182Z       - email           = "content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9278782Z       - id              = "projects/***/serviceAccounts/content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9279292Z       - member          = "serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9280010Z       - name            = "projects/***/serviceAccounts/content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9280255Z       - project         = "***" -> null
+2026-12-18T12:21:32.9280495Z       - unique_id       = "116308275921151716866" -> null
+2026-12-18T12:21:32.9280679Z         # (1 unchanged attribute hidden)
+2026-12-18T12:21:32.9280770Z     }
+2026-12-18T12:21:32.9280775Z 
+2026-12-18T12:21:32.9281155Z   # module.content_pipeline.google_service_account.pipeline["trigger"] will be destroyed
+2026-12-18T12:21:32.9281370Z   - resource "google_service_account" "pipeline" {
+2026-12-18T12:21:32.9281637Z       - account_id      = "content-pipeline-dev-trigger" -> null
+2026-12-18T12:21:32.9281849Z       - deletion_policy = "DELETE" -> null
+2026-12-18T12:21:32.9282143Z       - disabled        = false -> null
+2026-12-18T12:21:32.9282458Z       - display_name    = "Content pipeline: event trigger (dev)" -> null
+2026-12-18T12:21:32.9282900Z       - email           = "content-pipeline-dev-trigger@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9283510Z       - id              = "projects/***/serviceAccounts/content-pipeline-dev-trigger@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9284012Z       - member          = "serviceAccount:content-pipeline-dev-trigger@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9284612Z       - name            = "projects/***/serviceAccounts/content-pipeline-dev-trigger@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9284854Z       - project         = "***" -> null
+2026-12-18T12:21:32.9285099Z       - unique_id       = "116368923531903319051" -> null
+2026-12-18T12:21:32.9285286Z         # (1 unchanged attribute hidden)
+2026-12-18T12:21:32.9285382Z     }
+2026-12-18T12:21:32.9285387Z 
+2026-12-18T12:21:32.9285706Z   # module.content_pipeline.google_storage_bucket.data will be destroyed
+2026-12-18T12:21:32.9285910Z   - resource "google_storage_bucket" "data" {
+2026-12-18T12:21:32.9286145Z       - default_event_based_hold    = false -> null
+2026-12-18T12:21:32.9286384Z       - deletion_policy             = "DELETE" -> null
+2026-12-18T12:21:32.9286563Z       - effective_labels            = {
+2026-12-18T12:21:32.9286760Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9286905Z         } -> null
+2026-12-18T12:21:32.9287141Z       - enable_object_retention     = false -> null
+2026-12-18T12:21:32.9287371Z       - force_destroy               = true -> null
+2026-12-18T12:21:32.9287757Z       - id                          = "content-pipeline-dev-data-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9287968Z       - labels                      = {} -> null
+2026-12-18T12:21:32.9288215Z       - location                    = "EUROPE-WEST1" -> null
+2026-12-18T12:21:32.9288525Z       - name                        = "content-pipeline-dev-data-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9288793Z       - project                     = "***" -> null
+2026-12-18T12:21:32.9289043Z       - project_number              = *** -> null
+2026-12-18T12:21:32.9289302Z       - public_access_prevention    = "enforced" -> null
+2026-12-18T12:21:32.9289537Z       - requester_pays              = false -> null
+2026-12-18T12:21:32.9290091Z       - self_link                   = "https://www.googleapis.com/storage/v1/b/content-pipeline-dev-data-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9290341Z       - storage_class               = "STANDARD" -> null
+2026-12-18T12:21:32.9290525Z       - terraform_labels            = {
+2026-12-18T12:21:32.9290728Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9290872Z         } -> null
+2026-12-18T12:21:32.9291151Z       - time_created                = "2026-12-18T11:55:09.468Z" -> null
+2026-12-18T12:21:32.9291402Z       - uniform_bucket_level_access = true -> null
+2026-12-18T12:21:32.9291672Z       - updated                     = "2026-12-18T11:58:25.177Z" -> null
+2026-12-18T12:21:32.9292010Z       - url                         = "gs://content-pipeline-dev-data-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9292105Z 
+2026-12-18T12:21:32.9292267Z       - hierarchical_namespace {
+2026-12-18T12:21:32.9292466Z           - enabled = false -> null
+2026-12-18T12:21:32.9292564Z         }
+2026-12-18T12:21:32.9292569Z 
+2026-12-18T12:21:32.9292728Z       - lifecycle_rule {
+2026-12-18T12:21:32.9292875Z           - action {
+2026-12-18T12:21:32.9293108Z               - storage_class = "NEARLINE" -> null
+2026-12-18T12:21:32.9293347Z               - type          = "SetStorageClass" -> null
+2026-12-18T12:21:32.9293446Z             }
+2026-12-18T12:21:32.9293594Z           - condition {
+2026-12-18T12:21:32.9293835Z               - age                                     = 30 -> null
+2026-12-18T12:21:32.9294105Z               - days_since_custom_time                  = 0 -> null
+2026-12-18T12:21:32.9294380Z               - days_since_noncurrent_time              = 0 -> null
+2026-12-18T12:21:32.9294643Z               - matches_prefix                          = [] -> null
+2026-12-18T12:21:32.9294851Z               - matches_storage_class                   = [
+2026-12-18T12:21:32.9295002Z                   - "STANDARD",
+2026-12-18T12:21:32.9295148Z                 ] -> null
+2026-12-18T12:21:32.9295405Z               - matches_suffix                          = [] -> null
+2026-12-18T12:21:32.9295661Z               - num_newer_versions                      = 0 -> null
+2026-12-18T12:21:32.9295928Z               - send_age_if_zero                        = false -> null
+2026-12-18T12:21:32.9296208Z               - send_days_since_custom_time_if_zero     = false -> null
+2026-12-18T12:21:32.9296491Z               - send_days_since_noncurrent_time_if_zero = false -> null
+2026-12-18T12:21:32.9296768Z               - send_num_newer_versions_if_zero         = false -> null
+2026-12-18T12:21:32.9297099Z               - size_above_bytes                        = 0 -> null
+2026-12-18T12:21:32.9297348Z               - size_below_bytes                        = 0 -> null
+2026-12-18T12:21:32.9297597Z               - with_state                              = "ANY" -> null
+2026-12-18T12:21:32.9297789Z                 # (3 unchanged attributes hidden)
+2026-12-18T12:21:32.9297881Z             }
+2026-12-18T12:21:32.9297971Z         }
+2026-12-18T12:21:32.9297976Z 
+2026-12-18T12:21:32.9298131Z       - soft_delete_policy {
+2026-12-18T12:21:32.9298349Z           - retention_duration_seconds = 0 -> null
+2026-12-18T12:21:32.9298529Z             # (1 unchanged attribute hidden)
+2026-12-18T12:21:32.9298686Z         }
+2026-12-18T12:21:32.9298776Z     }
+2026-12-18T12:21:32.9298784Z 
+2026-12-18T12:21:32.9299114Z   # module.content_pipeline.google_storage_bucket.source will be destroyed
+2026-12-18T12:21:32.9299322Z   - resource "google_storage_bucket" "source" {
+2026-12-18T12:21:32.9299556Z       - default_event_based_hold    = false -> null
+2026-12-18T12:21:32.9299795Z       - deletion_policy             = "DELETE" -> null
+2026-12-18T12:21:32.9299968Z       - effective_labels            = {
+2026-12-18T12:21:32.9300168Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9300311Z         } -> null
+2026-12-18T12:21:32.9300545Z       - enable_object_retention     = false -> null
+2026-12-18T12:21:32.9300775Z       - force_destroy               = true -> null
+2026-12-18T12:21:32.9301095Z       - id                          = "content-pipeline-dev-source-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9301311Z       - labels                      = {} -> null
+2026-12-18T12:21:32.9301549Z       - location                    = "EUROPE-WEST1" -> null
+2026-12-18T12:21:32.9301867Z       - name                        = "content-pipeline-dev-source-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9302293Z       - project                     = "***" -> null
+2026-12-18T12:21:32.9302558Z       - project_number              = *** -> null
+2026-12-18T12:21:32.9302816Z       - public_access_prevention    = "enforced" -> null
+2026-12-18T12:21:32.9303040Z       - requester_pays              = false -> null
+2026-12-18T12:21:32.9303531Z       - self_link                   = "https://www.googleapis.com/storage/v1/b/content-pipeline-dev-source-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9303779Z       - storage_class               = "STANDARD" -> null
+2026-12-18T12:21:32.9303958Z       - terraform_labels            = {
+2026-12-18T12:21:32.9304160Z           - "goog-terraform-provisioned" = "true"
+2026-12-18T12:21:32.9304297Z         } -> null
+2026-12-18T12:21:32.9304576Z       - time_created                = "2026-12-18T11:55:09.207Z" -> null
+2026-12-18T12:21:32.9304809Z       - uniform_bucket_level_access = true -> null
+2026-12-18T12:21:32.9305077Z       - updated                     = "2026-12-18T11:55:09.207Z" -> null
+2026-12-18T12:21:32.9305410Z       - url                         = "gs://content-pipeline-dev-source-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9305416Z 
+2026-12-18T12:21:32.9305586Z       - hierarchical_namespace {
+2026-12-18T12:21:32.9305789Z           - enabled = false -> null
+2026-12-18T12:21:32.9305954Z         }
+2026-12-18T12:21:32.9305959Z 
+2026-12-18T12:21:32.9306120Z       - soft_delete_policy {
+2026-12-18T12:21:32.9306348Z           - retention_duration_seconds = 0 -> null
+2026-12-18T12:21:32.9306532Z             # (1 unchanged attribute hidden)
+2026-12-18T12:21:32.9306617Z         }
+2026-12-18T12:21:32.9306708Z     }
+2026-12-18T12:21:32.9306713Z 
+2026-12-18T12:21:32.9307104Z   # module.content_pipeline.google_storage_bucket_iam_member.runtime_data will be destroyed
+2026-12-18T12:21:32.9307363Z   - resource "google_storage_bucket_iam_member" "runtime_data" {
+2026-12-18T12:21:32.9307651Z       - bucket = "b/content-pipeline-dev-data-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9307837Z       - etag   = "CAM=" -> null
+2026-12-18T12:21:32.9308671Z       - id     = "b/content-pipeline-dev-data-YOUR_SUFFIX/roles/storage.objectUser/serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9309169Z       - member = "serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com" -> null
+2026-12-18T12:21:32.9309404Z       - role   = "roles/storage.objectUser" -> null
+2026-12-18T12:21:32.9309495Z     }
+2026-12-18T12:21:32.9309500Z 
+2026-12-18T12:21:32.9309888Z   # module.content_pipeline.google_storage_bucket_object.function_source will be destroyed
+2026-12-18T12:21:32.9310141Z   - resource "google_storage_bucket_object" "function_source" {
+2026-12-18T12:21:32.9310455Z       - bucket              = "content-pipeline-dev-source-YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9310697Z       - content_type        = "application/zip" -> null
+2026-12-18T12:21:32.9310913Z       - crc32c              = "mNWmGQ==" -> null
+2026-12-18T12:21:32.9311131Z       - deletion_policy     = "DELETE" -> null
+2026-12-18T12:21:32.9311413Z       - detect_md5hash      = "Fv4ufQ1UkersfI0I7LC97g==" -> null
+2026-12-18T12:21:32.9311626Z       - event_based_hold    = false -> null
+2026-12-18T12:21:32.9311855Z       - generation          = 1797594910540356 -> null
+2026-12-18T12:21:32.9312541Z       - id                  = "content-pipeline-dev-source-YOUR_SUFFIX-function-16fe2e7d0d5491eaec7c8d08ecb0bdee.zip" -> null
+2026-12-18T12:21:32.9312806Z       - md5hash             = "Fv4ufQ1UkersfI0I7LC97g==" -> null
+2026-12-18T12:21:32.9313109Z       - md5hexhash          = "16fe2e7d0d5491eaec7c8d08ecb0bdee" -> null
+2026-12-18T12:21:32.9314000Z       - media_link          = "https://storage.googleapis.com/download/storage/v1/b/content-pipeline-dev-source-YOUR_SUFFIX/o/function-16fe2e7d0d5491eaec7c8d08ecb0bdee.zip?generation=1797594910540356&alt=media" -> null
+2026-12-18T12:21:32.9314211Z       - metadata            = {} -> null
+2026-12-18T12:21:32.9314559Z       - name                = "function-16fe2e7d0d5491eaec7c8d08ecb0bdee.zip" -> null
+2026-12-18T12:21:32.9314907Z       - output_name         = "function-16fe2e7d0d5491eaec7c8d08ecb0bdee.zip" -> null
+2026-12-18T12:21:32.9315586Z       - self_link           = "https://www.googleapis.com/storage/v1/b/content-pipeline-dev-source-YOUR_SUFFIX/o/function-16fe2e7d0d5491eaec7c8d08ecb0bdee.zip" -> null
+2026-12-18T12:21:32.9315835Z       - source              = "./.build/function.zip" -> null
+2026-12-18T12:21:32.9316060Z       - storage_class       = "STANDARD" -> null
+2026-12-18T12:21:32.9316276Z       - temporary_hold      = false -> null
+2026-12-18T12:21:32.9316461Z         # (6 unchanged attributes hidden)
+2026-12-18T12:21:32.9316632Z     }
+2026-12-18T12:21:32.9316637Z 
+2026-12-18T12:21:32.9316940Z   # module.content_pipeline.random_id.bucket_suffix will be destroyed
+2026-12-18T12:21:32.9317137Z   - resource "random_id" "bucket_suffix" {
+2026-12-18T12:21:32.9317341Z       - b64_std     = "+DpH7A==" -> null
+2026-12-18T12:21:32.9317536Z       - b64_url     = "-DpH7A" -> null
+2026-12-18T12:21:32.9317717Z       - byte_length = 4 -> null
+2026-12-18T12:21:32.9317913Z       - dec         = "4164569068" -> null
+2026-12-18T12:21:32.9318115Z       - hex         = "YOUR_SUFFIX" -> null
+2026-12-18T12:21:32.9318309Z       - id          = "-DpH7A" -> null
+2026-12-18T12:21:32.9318474Z     }
+2026-12-18T12:21:32.9318478Z 
+2026-12-18T12:21:32.9318792Z   # module.content_pipeline.time_sleep.iam_propagation will be destroyed
+2026-12-18T12:21:32.9318999Z   - resource "time_sleep" "iam_propagation" {
+2026-12-18T12:21:32.9319200Z       - create_duration = "120s" -> null
+2026-12-18T12:21:32.9319428Z       - id              = "2026-12-18T11:57:28Z" -> null
+2026-12-18T12:21:32.9319522Z     }
+2026-12-18T12:21:32.9319527Z 
+2026-12-18T12:21:32.9319724Z Plan: 0 to add, 0 to change, 37 to destroy.
+2026-12-18T12:21:32.9319730Z 
+2026-12-18T12:21:32.9319841Z Changes to Outputs:
+2026-12-18T12:21:32.9320165Z   - data_bucket_name = "content-pipeline-dev-data-YOUR_SUFFIX" -> null
+2026-12-18T12:21:33.0433347Z module.content_pipeline.google_monitoring_alert_policy.function_error: Destroying... [id=projects/***/alertPolicies/9474482802641202194]
+2026-12-18T12:21:33.0436188Z module.content_pipeline.google_bigquery_dataset_iam_member.runtime_staging: Destroying... [id=projects/***/datasets/content_pipeline_dev_staging/roles/bigquery.dataEditor/serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com]
+2026-12-18T12:21:33.0438560Z module.content_pipeline.google_storage_bucket_iam_member.runtime_data: Destroying... [id=b/content-pipeline-dev-data-YOUR_SUFFIX/roles/storage.objectUser/serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com]
+2026-12-18T12:21:33.0443967Z module.content_pipeline.google_bigquery_table.analysis["tag_frequency"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/tag_frequency]
+2026-12-18T12:21:33.0450418Z module.content_pipeline.google_bigquery_table.analysis["blog_post_view_velocity"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/blog_post_view_velocity]
+2026-12-18T12:21:33.0453191Z module.content_pipeline.google_cloud_run_v2_service_iam_member.trigger_invoker: Destroying... [id=projects/***/locations/europe-west1/services/content-pipeline-dev-processor/roles/run.invoker/serviceAccount:content-pipeline-dev-trigger@***.iam.gserviceaccount.com]
+2026-12-18T12:21:33.0457957Z module.content_pipeline.google_bigquery_table.analysis["content_per_month"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/content_per_month]
+2026-12-18T12:21:33.0463562Z module.content_pipeline.google_bigquery_table.analysis["engagement_by_category"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/engagement_by_category]
+2026-12-18T12:21:33.0484297Z module.content_pipeline.google_bigquery_table.analysis["top_posts_per_category"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/top_posts_per_category]
+2026-12-18T12:21:33.0485336Z module.content_pipeline.google_bigquery_table.analysis["article_text_stats"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_analysis/tables/article_text_stats]
+2026-12-18T12:21:33.6824220Z module.content_pipeline.google_bigquery_table.analysis["top_posts_per_category"]: Destruction complete after 1s
+2026-12-18T12:21:33.6825584Z module.content_pipeline.google_bigquery_table.analysis["blog_post_view_velocity"]: Destruction complete after 1s
+2026-12-18T12:21:33.6878156Z module.content_pipeline.google_bigquery_table.analysis["engagement_by_category"]: Destruction complete after 1s
+2026-12-18T12:21:33.6879505Z module.content_pipeline.google_bigquery_table.analysis["tag_frequency"]: Destruction complete after 1s
+2026-12-18T12:21:33.6880774Z module.content_pipeline.google_bigquery_table.analysis["content_per_month"]: Destruction complete after 1s
+2026-12-18T12:21:33.7013030Z module.content_pipeline.google_bigquery_table.analysis["article_text_stats"]: Destruction complete after 1s
+2026-12-18T12:21:33.7036163Z module.content_pipeline.google_bigquery_table.content: Destroying... [id=projects/***/datasets/content_pipeline_dev_cleaned/tables/content]
+2026-12-18T12:21:33.8959249Z module.content_pipeline.google_bigquery_table.content: Destruction complete after 0s
+2026-12-18T12:21:33.8983584Z module.content_pipeline.google_bigquery_table.cleaned["blog_posts"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_cleaned/tables/blog_posts]
+2026-12-18T12:21:33.8986297Z module.content_pipeline.google_bigquery_table.cleaned["articles"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_cleaned/tables/articles]
+2026-12-18T12:21:34.0896143Z module.content_pipeline.google_bigquery_table.cleaned["articles"]: Destruction complete after 0s
+2026-12-18T12:21:34.0897581Z module.content_pipeline.google_bigquery_table.cleaned["blog_posts"]: Destruction complete after 0s
+2026-12-18T12:21:34.0935755Z module.content_pipeline.google_bigquery_table.staging["articles"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_staging/tables/articles]
+2026-12-18T12:21:34.0940052Z module.content_pipeline.google_bigquery_table.staging["blog_tags"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_staging/tables/blog_tags]
+2026-12-18T12:21:34.0942806Z module.content_pipeline.google_bigquery_table.staging["blog_posts"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_staging/tables/blog_posts]
+2026-12-18T12:21:34.0945796Z module.content_pipeline.google_bigquery_table.staging["members"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_staging/tables/members]
+2026-12-18T12:21:34.0954049Z module.content_pipeline.google_bigquery_table.staging["blog_categories"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_staging/tables/blog_categories]
+2026-12-18T12:21:34.0967537Z module.content_pipeline.google_bigquery_table.staging["article_categories"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_staging/tables/article_categories]
+2026-12-18T12:21:34.2819062Z module.content_pipeline.google_bigquery_table.staging["blog_posts"]: Destruction complete after 0s
+2026-12-18T12:21:34.2837204Z module.content_pipeline.google_bigquery_table.staging["members"]: Destruction complete after 0s
+2026-12-18T12:21:34.2838519Z module.content_pipeline.google_bigquery_table.staging["blog_categories"]: Destruction complete after 0s
+2026-12-18T12:21:34.2846889Z module.content_pipeline.google_bigquery_table.staging["article_categories"]: Destruction complete after 0s
+2026-12-18T12:21:34.2971567Z module.content_pipeline.google_bigquery_table.staging["blog_tags"]: Destruction complete after 0s
+2026-12-18T12:21:34.3532607Z module.content_pipeline.google_bigquery_table.staging["articles"]: Destruction complete after 0s
+2026-12-18T12:21:34.4954536Z module.content_pipeline.google_monitoring_alert_policy.function_error: Destruction complete after 1s
+2026-12-18T12:21:34.4966038Z module.content_pipeline.google_monitoring_notification_channel.email: Destroying... [id=projects/***/notificationChannels/16786738827288902756]
+2026-12-18T12:21:34.7097607Z module.content_pipeline.google_monitoring_notification_channel.email: Destruction complete after 1s
+2026-12-18T12:21:38.9785728Z module.content_pipeline.google_storage_bucket_iam_member.runtime_data: Destruction complete after 6s
+2026-12-18T12:21:39.4886360Z module.content_pipeline.google_bigquery_dataset_iam_member.runtime_staging: Destruction complete after 6s
+2026-12-18T12:21:41.8671950Z module.content_pipeline.google_cloud_run_v2_service_iam_member.trigger_invoker: Destruction complete after 9s
+2026-12-18T12:21:41.8695576Z module.content_pipeline.google_cloudfunctions2_function.processor: Destroying... [id=projects/***/locations/europe-west1/functions/content-pipeline-dev-processor]
+2026-12-18T12:21:51.8716071Z module.content_pipeline.google_cloudfunctions2_function.processor: Still destroying... [id=projects/***/locations/e...nctions/content-pipeline-dev-processor, 00m10s elapsed]
+2026-12-18T12:22:01.8740935Z module.content_pipeline.google_cloudfunctions2_function.processor: Still destroying... [id=projects/***/locations/e...nctions/content-pipeline-dev-processor, 00m20s elapsed]
+2026-12-18T12:22:05.9207267Z module.content_pipeline.google_cloudfunctions2_function.processor: Destruction complete after 24s
+2026-12-18T12:22:06.3414038Z module.content_pipeline.time_sleep.iam_propagation: Destroying... [id=2026-12-18T11:57:28Z]
+2026-12-18T12:22:06.3450470Z module.content_pipeline.time_sleep.iam_propagation: Destruction complete after 0s
+2026-12-18T12:22:06.3455016Z module.content_pipeline.google_storage_bucket_object.function_source: Destroying... [id=content-pipeline-dev-source-YOUR_SUFFIX-function-16fe2e7d0d5491eaec7c8d08ecb0bdee.zip]
+2026-12-18T12:22:06.3490180Z module.content_pipeline.google_bigquery_dataset.layer["staging"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_staging]
+2026-12-18T12:22:06.3525047Z module.content_pipeline.google_project_iam_member.pipeline["build_log_writer"]: Destroying... [id=***/roles/logging.logWriter/serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com]
+2026-12-18T12:22:06.3529822Z module.content_pipeline.google_project_iam_member.build_source_reader: Destroying... [id=***/roles/storage.objectViewer/serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com/content-pipeline-dev-build-source-buckets/Read objects in the function's source buckets only./resource.name.startsWith("projects/_/buckets/gcf-v2-sources-") ||
+2026-12-18T12:22:06.3564059Z resource.name.startsWith("projects/_/buckets/content-pipeline-dev-source-YOUR_SUFFIX/")
+2026-12-18T12:22:06.3593627Z ]
+2026-12-18T12:22:06.3602979Z module.content_pipeline.google_bigquery_dataset.layer["cleaned"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_cleaned]
+2026-12-18T12:22:06.3606634Z module.content_pipeline.google_project_iam_member.pipeline["build_artifact_writer"]: Destroying... [id=***/roles/artifactregistry.writer/serviceAccount:content-pipeline-dev-build@***.iam.gserviceaccount.com]
+2026-12-18T12:22:06.3620019Z module.content_pipeline.google_bigquery_dataset.layer["analysis"]: Destroying... [id=projects/***/datasets/content_pipeline_dev_analysis]
+2026-12-18T12:22:06.3622338Z module.content_pipeline.google_storage_bucket.data: Destroying... [id=content-pipeline-dev-data-YOUR_SUFFIX]
+2026-12-18T12:22:06.3625768Z module.content_pipeline.google_project_iam_member.pipeline["trigger_event_receiver"]: Destroying... [id=***/roles/eventarc.eventReceiver/serviceAccount:content-pipeline-dev-trigger@***.iam.gserviceaccount.com]
+2026-12-18T12:22:06.3629198Z module.content_pipeline.google_project_iam_member.pipeline["runtime_job_user"]: Destroying... [id=***/roles/bigquery.jobUser/serviceAccount:content-pipeline-dev-runtime@***.iam.gserviceaccount.com]
+2026-12-18T12:22:07.1010048Z module.content_pipeline.google_bigquery_dataset.layer["analysis"]: Destruction complete after 1s
+2026-12-18T12:22:07.2511433Z module.content_pipeline.google_storage_bucket_object.function_source: Destruction complete after 1s
+2026-12-18T12:22:07.2968268Z module.content_pipeline.google_bigquery_dataset.layer["cleaned"]: Destruction complete after 1s
+2026-12-18T12:22:07.3080017Z module.content_pipeline.google_bigquery_dataset.layer["staging"]: Destruction complete after 1s
+2026-12-18T12:22:12.5719978Z module.content_pipeline.google_storage_bucket.data: Destruction complete after 7s
+2026-12-18T12:22:14.0510436Z module.content_pipeline.google_project_iam_member.pipeline["runtime_job_user"]: Destruction complete after 8s
+2026-12-18T12:22:14.1494415Z module.content_pipeline.google_project_iam_member.build_source_reader: Destruction complete after 8s
+2026-12-18T12:22:14.1500455Z module.content_pipeline.google_project_iam_member.pipeline["build_log_writer"]: Destruction complete after 8s
+2026-12-18T12:22:14.1510052Z module.content_pipeline.google_project_iam_member.pipeline["trigger_event_receiver"]: Destruction complete after 8s
+2026-12-18T12:22:14.1512648Z module.content_pipeline.google_storage_bucket.source: Destroying... [id=content-pipeline-dev-source-YOUR_SUFFIX]
+2026-12-18T12:22:14.1573787Z module.content_pipeline.google_project_iam_member.pipeline["build_artifact_writer"]: Destruction complete after 8s
+2026-12-18T12:22:14.1587347Z module.content_pipeline.google_service_account.pipeline["build"]: Destroying... [id=projects/***/serviceAccounts/content-pipeline-dev-build@***.iam.gserviceaccount.com]
+2026-12-18T12:22:14.1590511Z module.content_pipeline.google_service_account.pipeline["trigger"]: Destroying... [id=projects/***/serviceAccounts/content-pipeline-dev-trigger@***.iam.gserviceaccount.com]
+2026-12-18T12:22:14.1593719Z module.content_pipeline.google_service_account.pipeline["runtime"]: Destroying... [id=projects/***/serviceAccounts/content-pipeline-dev-runtime@***.iam.gserviceaccount.com]
+2026-12-18T12:22:14.4632568Z module.content_pipeline.google_service_account.pipeline["runtime"]: Destruction complete after 0s
+2026-12-18T12:22:14.5854143Z module.content_pipeline.google_service_account.pipeline["trigger"]: Destruction complete after 1s
+2026-12-18T12:22:14.6545953Z module.content_pipeline.google_service_account.pipeline["build"]: Destruction complete after 1s
+2026-12-18T12:22:17.0693402Z module.content_pipeline.google_storage_bucket.source: Destruction complete after 3s
+2026-12-18T12:22:17.0708088Z module.content_pipeline.random_id.bucket_suffix: Destroying... [id=-DpH7A]
+2026-12-18T12:22:17.0785394Z module.content_pipeline.random_id.bucket_suffix: Destruction complete after 0s
+2026-12-18T12:22:17.7044139Z Releasing state lock. This may take a few moments...
+2026-12-18T12:22:17.9819747Z 
+2026-12-18T12:22:17.9843504Z Destroy complete! Resources: 37 destroyed.
+2026-12-18T12:22:20.3945640Z Resources left in the state: none

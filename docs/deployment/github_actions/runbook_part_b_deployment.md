@@ -111,7 +111,22 @@ The values come from 2 places:
 | `ARTICLE_AUTHOR`                 | The author's name, the same for every article                            | `Dr. Lorem Ipsum`                                                                          |
 | `ARTICLE_BASE_URL`               | The site's address, the start of every article's link: `https://` and no trailing slash | `https://example.com`                                                                      |
 
-**Step 1.2's output is gone** (e.g. the terminal is closed): run the command of step 1.2 again. The script changes nothing that already exists, and it prints the same 2 lines again.
+**Read the 7 values in the terminal:** after the platform set-up, in the repository root. No command changes anything:
+
+```bash
+gcloud auth login                     # the commands below need it
+gcloud projects list                  # GCP_PROJECT_ID: the PROJECT_ID column
+PROJECT_ID=YOUR_PROJECT_ID
+echo "$PROJECT_ID-tfstate"            # TF_STATE_BUCKET
+gcloud iam workload-identity-pools providers describe content-pipeline \
+  --project="$PROJECT_ID" --location=global --workload-identity-pool=github \
+  --format="value(name)"              # GCP_WORKLOAD_IDENTITY_PROVIDER
+gcloud iam service-accounts list --project="$PROJECT_ID" \
+  --filter="email:content-pipeline-deployer@" --format="value(email)"   # GCP_DEPLOYER
+grep -E '^(alert_email|article_author|article_base_url)' terraform/envs/dev/terraform.tfvars   # the other 3
+```
+
+Expected: one value per command; the provider's name starts with `projects/` and your project number. The last command prints each value as `name = "value"`: paste only the text between the quotes. Without `terraform.tfvars`, choose the 3 values yourself.
 
 #### Add them in the browser
 

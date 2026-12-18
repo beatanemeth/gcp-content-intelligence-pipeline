@@ -1,0 +1,89 @@
+2026-12-18T11:58:57.9362445Z ##[group]Run for attempt in $(seq 1 20); do
+2026-12-18T11:58:57.9362684Z for attempt in $(seq 1 20); do
+2026-12-18T11:58:57.9362918Z   failures="$(bq --headless --quiet --project_id="$PROJECT_ID" query \
+2026-12-18T11:58:57.9363206Z     --use_legacy_sql=false --location="$BQ_LOCATION" --format=csv \
+2026-12-18T11:58:57.9363493Z     --dataset_id="$PROJECT_ID:$STAGING_DATASET" < function/data_checks.sql |
+2026-12-18T11:58:57.9363764Z     awk -F, 'NR > 1 { sum += $3 } END { print sum + 0 }')"
+2026-12-18T11:58:57.9363998Z   echo "Attempt $attempt: $failures failures"
+2026-12-18T11:58:57.9364199Z   [[ "$failures" -eq 0 ]] && exit 0
+2026-12-18T11:58:57.9364589Z   sleep 15
+2026-12-18T11:58:57.9364766Z done
+2026-12-18T11:58:57.9364974Z bq --headless --quiet --project_id="$PROJECT_ID" query \
+2026-12-18T11:58:57.9365277Z   --use_legacy_sql=false --location="$BQ_LOCATION" \
+2026-12-18T11:58:57.9365626Z   --dataset_id="$PROJECT_ID:$STAGING_DATASET" < function/data_checks.sql
+2026-12-18T11:58:57.9365856Z exit 1
+2026-12-18T11:58:57.9395878Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-18T11:58:57.9396080Z env:
+2026-12-18T11:58:57.9396268Z   PROJECT_ID: ***
+2026-12-18T11:58:57.9396463Z   STATE_BUCKET: ***
+2026-12-18T11:58:57.9396612Z   TF_DIR: terraform/envs/dev
+2026-12-18T11:58:57.9396773Z   TF_IN_AUTOMATION: true
+2026-12-18T11:58:57.9396917Z   TF_INPUT: false
+2026-12-18T11:58:57.9397070Z   TF_VAR_project_id: ***
+2026-12-18T11:58:57.9397225Z   TF_VAR_alert_email: ***
+2026-12-18T11:58:57.9397383Z   TF_VAR_article_author: ***
+2026-12-18T11:58:57.9397557Z   TF_VAR_article_base_url: ***
+2026-12-18T11:58:57.9397855Z   BQ_LOCATION: europe-west1
+2026-12-18T11:58:57.9398025Z   STAGING_DATASET: content_pipeline_dev_staging
+2026-12-18T11:58:57.9398452Z   CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE: /home/runner/work/gcp-content-intelligence-pipeline/gcp-content-intelligence-pipeline/gha-creds-579d1f578b2c0aef.json
+2026-12-18T11:58:57.9399061Z   GOOGLE_APPLICATION_CREDENTIALS: /home/runner/work/gcp-content-intelligence-pipeline/gcp-content-intelligence-pipeline/gha-creds-579d1f578b2c0aef.json
+2026-12-18T11:58:57.9399626Z   GOOGLE_GHA_CREDS_PATH: /home/runner/work/gcp-content-intelligence-pipeline/gcp-content-intelligence-pipeline/gha-creds-579d1f578b2c0aef.json
+2026-12-18T11:58:57.9399997Z   CLOUDSDK_CORE_PROJECT: ***
+2026-12-18T11:58:57.9400159Z   CLOUDSDK_PROJECT: ***
+2026-12-18T11:58:57.9400316Z   GCLOUD_PROJECT: ***
+2026-12-18T11:58:57.9400468Z   GCP_PROJECT: ***
+2026-12-18T11:58:57.9400618Z   GOOGLE_CLOUD_PROJECT: ***
+2026-12-18T11:58:57.9400810Z   CLOUDSDK_METRICS_ENVIRONMENT: github-actions-setup-gcloud
+2026-12-18T11:58:57.9401033Z   CLOUDSDK_METRICS_ENVIRONMENT_VERSION: 3.0.1
+2026-12-18T11:58:57.9401206Z ##[endgroup]
+2026-12-18T11:59:00.7329162Z Attempt 1: 6 failures
+2026-12-18T11:59:17.9826395Z Attempt 2: 6 failures
+2026-12-18T11:59:35.1729340Z Attempt 3: 6 failures
+2026-12-18T11:59:52.3526845Z Attempt 4: 6 failures
+2026-12-18T12:00:09.8437136Z Attempt 5: 171 failures
+2026-12-18T12:00:27.3261418Z Attempt 6: 13 failures
+2026-12-18T12:00:44.5783958Z Attempt 7: 0 failures
+2026-12-18T12:00:45.7030007Z ##[group]Run is_failed=false
+2026-12-18T12:00:45.7030243Z is_failed=false
+2026-12-18T12:00:45.7030475Z for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} \
+2026-12-18T12:00:45.7030956Z             content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}; do
+2026-12-18T12:00:45.7031537Z   rows="$(bq --headless --quiet --project_id="$PROJECT_ID" query \
+2026-12-18T12:00:45.7031820Z     --use_legacy_sql=false --location="$BQ_LOCATION" --format=csv \
+2026-12-18T12:00:45.7032070Z     "SELECT COUNT(*) FROM $view" | tail -n 1)"
+2026-12-18T12:00:45.7032292Z   echo "$view: $rows rows"
+2026-12-18T12:00:45.7032471Z   [[ "$rows" -gt 0 ]] || is_failed=true
+2026-12-18T12:00:45.7032646Z done
+2026-12-18T12:00:45.7032790Z [[ "$is_failed" == false ]]
+2026-12-18T12:00:45.7062434Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-18T12:00:45.7062676Z env:
+2026-12-18T12:00:45.7062858Z   PROJECT_ID: ***
+2026-12-18T12:00:45.7063054Z   STATE_BUCKET: ***
+2026-12-18T12:00:45.7063201Z   TF_DIR: terraform/envs/dev
+2026-12-18T12:00:45.7063360Z   TF_IN_AUTOMATION: true
+2026-12-18T12:00:45.7063501Z   TF_INPUT: false
+2026-12-18T12:00:45.7063665Z   TF_VAR_project_id: ***
+2026-12-18T12:00:45.7063825Z   TF_VAR_alert_email: ***
+2026-12-18T12:00:45.7063983Z   TF_VAR_article_author: ***
+2026-12-18T12:00:45.7064172Z   TF_VAR_article_base_url: ***
+2026-12-18T12:00:45.7064501Z   BQ_LOCATION: europe-west1
+2026-12-18T12:00:45.7064723Z   STAGING_DATASET: content_pipeline_dev_staging
+2026-12-18T12:00:45.7065143Z   CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE: /home/runner/work/gcp-content-intelligence-pipeline/gcp-content-intelligence-pipeline/gha-creds-579d1f578b2c0aef.json
+2026-12-18T12:00:45.7065752Z   GOOGLE_APPLICATION_CREDENTIALS: /home/runner/work/gcp-content-intelligence-pipeline/gcp-content-intelligence-pipeline/gha-creds-579d1f578b2c0aef.json
+2026-12-18T12:00:45.7066326Z   GOOGLE_GHA_CREDS_PATH: /home/runner/work/gcp-content-intelligence-pipeline/gcp-content-intelligence-pipeline/gha-creds-579d1f578b2c0aef.json
+2026-12-18T12:00:45.7066709Z   CLOUDSDK_CORE_PROJECT: ***
+2026-12-18T12:00:45.7066879Z   CLOUDSDK_PROJECT: ***
+2026-12-18T12:00:45.7067047Z   GCLOUD_PROJECT: ***
+2026-12-18T12:00:45.7067202Z   GCP_PROJECT: ***
+2026-12-18T12:00:45.7067355Z   GOOGLE_CLOUD_PROJECT: ***
+2026-12-18T12:00:45.7067547Z   CLOUDSDK_METRICS_ENVIRONMENT: github-actions-setup-gcloud
+2026-12-18T12:00:45.7067774Z   CLOUDSDK_METRICS_ENVIRONMENT_VERSION: 3.0.1
+2026-12-18T12:00:45.7067949Z ##[endgroup]
+2026-12-18T12:00:48.1576457Z content_pipeline_dev_cleaned.articles: 12 rows
+2026-12-18T12:00:50.7186989Z content_pipeline_dev_cleaned.blog_posts: 75 rows
+2026-12-18T12:00:53.1595805Z content_pipeline_dev_cleaned.content: 87 rows
+2026-12-18T12:00:56.1364836Z content_pipeline_dev_analysis.content_per_month: 53 rows
+2026-12-18T12:00:58.9404605Z content_pipeline_dev_analysis.tag_frequency: 89 rows
+2026-12-18T12:01:01.7907431Z content_pipeline_dev_analysis.top_posts_per_category: 18 rows
+2026-12-18T12:01:04.2902790Z content_pipeline_dev_analysis.article_text_stats: 5 rows
+2026-12-18T12:01:07.3831470Z content_pipeline_dev_analysis.engagement_by_category: 6 rows
+2026-12-18T12:01:09.8723598Z content_pipeline_dev_analysis.blog_post_view_velocity: 6 rows

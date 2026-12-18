@@ -42,6 +42,7 @@ The reasons behind each element are in [cloud_story.md](../../planning/cloud_sto
 **Set the two IDs once:** find the billing account's ID in the `ACCOUNT_ID` column of the list, such as `012345-6789AB-CDEF01`, then store both IDs in shell variables:
 
 ```bash
+gcloud auth login              # the list below needs it
 gcloud billing accounts list
 PROJECT_ID=YOUR_PROJECT_ID
 BILLING_ACCOUNT=YOUR_BILLING_ACCOUNT_ID

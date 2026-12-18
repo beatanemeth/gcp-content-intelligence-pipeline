@@ -26,6 +26,7 @@
 **Set the project ID once:** at the start of every run. Find the ID in the `PROJECT_ID` column of the list, then store it in a shell variable:
 
 ```bash
+gcloud auth login              # the list below needs it
 gcloud projects list
 PROJECT_ID=YOUR_PROJECT_ID
 echo "$PROJECT_ID"

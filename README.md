@@ -82,7 +82,7 @@ The other folders support all four:
 │   ├── assets/                     # the pipeline diagram
 │   ├── deployment/                 # runbooks, one folder per deployment: manual/, github_actions/
 │   ├── planning/                   # the story, the pipeline, the cleaning decisions
-│   └── real_run/manual/            # one manual deployment: terminal output and Console screenshots
+│   └── real_run/                   # records of one run per deployment: manual/, github_actions/
 ├── function/                       # Python code: main.py, articles.py, data_checks.sql, requirements.txt
 ├── scripts/upload_data.sh          # uploads the exports to the data bucket
 ├── terraform/
@@ -198,3 +198,5 @@ The [manual deployment](docs/deployment/manual/runbook_part_b_deployment.md) dep
 ### GitHub Actions
 
 The [Deploy workflow](.github/workflows/deploy.yml) runs the same cycle on the dummy data, started by hand. Part B stays deployed until the [Destroy workflow](.github/workflows/destroy.yml), also started by hand, removes it. Both sign in to GCP with Workload Identity Federation, so no service account key exists.
+
+**Real run:** the [records of one cycle from GitHub Actions](docs/real_run/github_actions/) on GCP: the log of the steps that prove each run and a screenshot of each run.

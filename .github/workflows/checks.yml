@@ -5,8 +5,7 @@ on:
   pull_request:
     paths-ignore: ["**/*.md"]
   push:
-    # chore/refactor-pipeline: its branches are merged locally, then pushed without a pull request.
-    branches: [main, chore/refactor-pipeline]
+    branches: [main]
     paths-ignore: ["**/*.md"]
 
 # The token can only read the repository.

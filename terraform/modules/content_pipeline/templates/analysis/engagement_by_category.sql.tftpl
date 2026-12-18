@@ -1,0 +1,18 @@
+-- Question: which blog post categories turn views into likes best?
+-- Terraform fills in the names (templatefile()).
+--
+-- likes_per_view is the category's total likes / its total views, rounded to 4 decimals;
+-- NULL when the category has no views. A post in 2 categories counts in both.
+SELECT
+  category,
+  COUNT(*) AS posts,
+  SUM(p.metrics.views) AS views,
+  SUM(p.metrics.likes) AS likes,
+  -- Totals, not the average of each post's ratio: a post with 2 views and 1 like
+  -- would otherwise weigh as much as one with 2,000 views.
+  -- SAFE_DIVIDE returns NULL instead of an error when views is 0.
+  ROUND(SAFE_DIVIDE(SUM(p.metrics.likes), SUM(p.metrics.views)), 4) AS likes_per_view
+FROM `${project}.${cleaned_dataset}.blog_posts` AS p
+-- One row per post and category; a post without a category belongs to none.
+CROSS JOIN UNNEST(p.categories) AS category
+GROUP BY category

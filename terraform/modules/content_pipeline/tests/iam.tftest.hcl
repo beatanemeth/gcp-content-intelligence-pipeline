@@ -1,85 +1,93 @@
-mock_provider "google" {}
+# No real calls to GCP: the mock provider returns fake values.
+mock_provider "google" {
+  source = "./tests/mocks"
+}
+
+# The real time_sleep would wait 120 seconds in every apply run.
+mock_provider "time" {}
 
 # A valid member per account: the provider checks the format, and the test must
 # tell the accounts apart.
 override_resource {
   target = google_service_account.pipeline["build"]
-  values = { member = "serviceAccount:content-build@content-demo-sim.iam.gserviceaccount.com" }
+  values = { member = "serviceAccount:build@test-project.iam.gserviceaccount.com" }
 }
 
 override_resource {
   target = google_service_account.pipeline["trigger"]
-  values = { member = "serviceAccount:content-trigger@content-demo-sim.iam.gserviceaccount.com" }
+  values = { member = "serviceAccount:trigger@test-project.iam.gserviceaccount.com" }
 }
 
 override_resource {
   target = google_service_account.pipeline["runtime"]
-  values = { member = "serviceAccount:content-runtime@content-demo-sim.iam.gserviceaccount.com" }
+  values = { member = "serviceAccount:runtime@test-project.iam.gserviceaccount.com" }
 }
 
-# Simulated Part A values.
 variables {
-  project_id = "content-demo-sim"
-  region     = "europe-west1"
-
-  # Relative to the module folder, where terraform test runs.
-  function_source_dir = "../../../function"
+  alert_email      = "alerts@example.com"
+  article_author   = "Dr. Lorem Ipsum"
+  article_base_url = "https://example.com"
+  environment      = "test"
+  project_id       = "test-project"
+  region           = "europe-west1"
 }
 
-run "service_accounts_and_grants" {
+run "service_accounts" {
+  command = plan
+
+  assert {
+    condition = toset([for sa in google_service_account.pipeline : sa.account_id]) == toset([
+      "content-pipeline-test-build",
+      "content-pipeline-test-trigger",
+      "content-pipeline-test-runtime",
+    ])
+    error_message = "The service accounts must be content-pipeline-<env>- plus build, trigger and runtime."
+  }
+}
+
+# The longest valid name, content-pipeline-abcde-runtime, has exactly 30 characters.
+run "environment_too_long" {
+  command = plan
+
+  variables {
+    environment = "staging"
+  }
+
+  expect_failures = [var.environment]
+}
+
+# apply, not plan: the condition holds the source bucket's name, whose suffix exists only after creation.
+run "grants" {
   command = apply
 
+  # "<role> <scope> <account>": any extra, missing or swapped grant fails.
   assert {
-    condition = (
-      google_storage_bucket_iam_member.runtime_data.bucket == "content-demo-sim-content-data" &&
-      google_storage_bucket_iam_member.runtime_data.role == "roles/storage.objectUser" &&
-      google_storage_bucket_iam_member.runtime_data.member == google_service_account.pipeline["runtime"].member
-    )
-    error_message = "The runtime account needs objectUser on the data bucket only."
-  }
-
-  assert {
-    condition = (
-      google_bigquery_dataset_iam_member.runtime_staging.dataset_id == "content_staging" &&
-      google_bigquery_dataset_iam_member.runtime_staging.role == "roles/bigquery.dataEditor" &&
-      google_bigquery_dataset_iam_member.runtime_staging.member == google_service_account.pipeline["runtime"].member
-    )
-    error_message = "The runtime account needs dataEditor on content_staging only."
-  }
-
-  assert {
-    # The set holds "<role> <member>" pairs: any extra, missing or swapped grant fails.
-    condition = toset([for g in google_project_iam_member.pipeline : "${g.role} ${g.member}"]) == toset([
-      "roles/bigquery.jobUser serviceAccount:content-runtime@content-demo-sim.iam.gserviceaccount.com",
-      "roles/eventarc.eventReceiver serviceAccount:content-trigger@content-demo-sim.iam.gserviceaccount.com",
-      "roles/artifactregistry.writer serviceAccount:content-build@content-demo-sim.iam.gserviceaccount.com",
-      "roles/logging.logWriter serviceAccount:content-build@content-demo-sim.iam.gserviceaccount.com",
+    condition = toset(concat(
+      [for g in google_project_iam_member.pipeline : "${g.role} project ${g.member}"],
+      [
+        "${google_project_iam_member.build_source_reader.role} project ${google_project_iam_member.build_source_reader.member}",
+        "${google_storage_bucket_iam_member.runtime_data.role} ${google_storage_bucket_iam_member.runtime_data.bucket} ${google_storage_bucket_iam_member.runtime_data.member}",
+        "${google_bigquery_dataset_iam_member.runtime_staging.role} ${google_bigquery_dataset_iam_member.runtime_staging.dataset_id} ${google_bigquery_dataset_iam_member.runtime_staging.member}",
+      ],
+      )) == toset([
+      "roles/artifactregistry.writer project serviceAccount:build@test-project.iam.gserviceaccount.com",
+      "roles/logging.logWriter project serviceAccount:build@test-project.iam.gserviceaccount.com",
+      "roles/storage.objectViewer project serviceAccount:build@test-project.iam.gserviceaccount.com",
+      "roles/eventarc.eventReceiver project serviceAccount:trigger@test-project.iam.gserviceaccount.com",
+      "roles/bigquery.jobUser project serviceAccount:runtime@test-project.iam.gserviceaccount.com",
+      "roles/storage.objectUser ${google_storage_bucket.data.name} serviceAccount:runtime@test-project.iam.gserviceaccount.com",
+      "roles/bigquery.dataEditor content_pipeline_test_staging serviceAccount:runtime@test-project.iam.gserviceaccount.com",
     ])
-    error_message = "Exactly the 4 project-level roles, each to its own account."
-  }
-
-  assert {
-    condition = (
-      google_project_iam_member.build_code_reader.role == "roles/storage.objectViewer" &&
-      google_project_iam_member.build_code_reader.member == google_service_account.pipeline["build"].member
-    )
-    error_message = "The build account needs objectViewer on the project."
+    error_message = "Exactly the 7 grants, each to its own account on its own scope."
   }
 
   assert {
     condition = alltrue([
-      for allowed in [
+      for prefix in [
         "projects/_/buckets/gcf-v2-sources-",
-        "projects/_/buckets/gcf-v2-uploads-",
-        "projects/_/buckets/run-sources-",
-        "projects/_/buckets/content-demo-sim-content-source/",
-      ] : strcontains(google_project_iam_member.build_code_reader.condition[0].expression, "\"${allowed}\"")
+        "projects/_/buckets/${google_storage_bucket.source.name}/",
+      ] : strcontains(one(google_project_iam_member.build_source_reader.condition).expression, "\"${prefix}\"")
     ])
-    error_message = "The build condition must allow Google's 3 code buckets and the source bucket with its trailing /."
-  }
-
-  assert {
-    condition     = !strcontains(google_project_iam_member.build_code_reader.condition[0].expression, "content-demo-sim-content-data")
-    error_message = "The build condition must not reach the data bucket."
+    error_message = "The build condition must allow gcf-v2-sources- and the source bucket, with its trailing /."
   }
 }

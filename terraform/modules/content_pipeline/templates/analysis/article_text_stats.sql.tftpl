@@ -1,27 +1,23 @@
 -- Question: how long are the articles on average, per category?
+-- Terraform fills in the names (templatefile()).
 --
--- Metric:
---   - articles: the number of articles in the category.
---   - avg_word_count: the average number of words per article, rounded to 1
---     decimal. Exact: the function joins the words with single spaces (step 3).
---   - avg_reading_minutes: the average reading time per article, rounded to 1
---     decimal. Each article's reading time is its word count / 200 (words per
---     minute), rounded up to whole minutes.
---   - Articles without a category share one row, with a NULL category_title.
---
--- Placeholders: Terraform fills in the project and the cleaned dataset
--- (templatefile()).
+-- avg_word_count: words per article, rounded to 1 decimal.
+-- avg_reading_minutes: each article's word count / 200 words a minute, rounded up to
+-- whole minutes, then averaged and rounded to 1 decimal.
 WITH measured AS (
   SELECT
-    category_title,
-    ARRAY_LENGTH(SPLIT(article_text, ' ')) AS word_count
-  FROM `${project}.${cleaned_dataset}.articles`
+    a.category,
+    -- Words are runs of non-space characters: the text keeps its line breaks, so a
+    -- split on single spaces would join the words around each break.
+    ARRAY_LENGTH(REGEXP_EXTRACT_ALL(a.content_text, r'\S+')) AS word_count
+  FROM `${project}.${cleaned_dataset}.articles` AS a
 )
 
 SELECT
-  category_title,
+  category,
   COUNT(*) AS articles,
+  -- AVG skips NULL: an article without text counts in articles but not in the averages.
   ROUND(AVG(word_count), 1) AS avg_word_count,
   ROUND(AVG(CEIL(word_count / 200)), 1) AS avg_reading_minutes
 FROM measured
-GROUP BY category_title
+GROUP BY category

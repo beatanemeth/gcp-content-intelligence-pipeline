@@ -1,0 +1,27 @@
+-- Question: how many views per month does a blog post collect, on average, by
+-- publication year?
+-- Terraform fills in the names (templatefile()).
+--
+-- Each post's views / the months since it was published, counted to today in
+-- Budapest; then the average per publication year, rounded to 1 decimal. The result
+-- changes from day to day, as the posts age.
+WITH paced AS (
+  SELECT
+    EXTRACT(YEAR FROM p.published_date) AS publish_year,
+    p.metrics.views
+    -- Days / the average month length, not DATE_DIFF(..., MONTH): that counts month
+    -- boundaries, so a post from 31 January is a month old on 1 February.
+    -- At least 1 month, so a post from yesterday does not count its views 30 times over.
+    / GREATEST(DATE_DIFF(CURRENT_DATE('Europe/Budapest'), p.published_date, DAY) / 30.4375, 1)
+      AS views_per_month
+  FROM `${project}.${cleaned_dataset}.blog_posts` AS p
+  -- A post without a date has no age and no year.
+  WHERE p.published_date IS NOT NULL
+)
+
+SELECT
+  publish_year,
+  COUNT(*) AS posts,
+  ROUND(AVG(views_per_month), 1) AS avg_views_per_month
+FROM paced
+GROUP BY publish_year

@@ -1,21 +1,15 @@
--- Question: which tags and keywords are used most, per content type?
+-- Question: which tags are used most, per content type?
+-- Terraform fills in the names (templatefile()).
 --
--- Metric:
---   - uses: the number of items (blog posts or articles) that carry the tag.
---     Blog posts carry tags, articles carry keywords; both are in content.tags.
---   - Tags as written: "Massa" and "massa" are two tags.
---   - "Used most": sort by uses when you query the view. A view keeps no row
---     order, so an ORDER BY here would promise nothing.
---
--- Placeholders: Terraform fills in the project and the cleaned dataset
--- (templatefile()).
+-- uses is the number of items that carry the tag; an article's keywords count as its tags.
+-- Tags are counted as written: "Massa" and "massa" are 2 tags.
+-- A view keeps no row order, so sort by uses when you query it.
 SELECT
-  item.content_type,
+  c.content_type,
   tag,
   -- DISTINCT: a tag listed twice on one item still counts that item once.
-  COUNT(DISTINCT item.content_id) AS uses
-FROM `${project}.${cleaned_dataset}.content` AS item
--- One row per item and tag. An item without tags has no row here: it has
--- nothing to count, so dropping it is right.
-CROSS JOIN UNNEST(item.tags) AS tag
-GROUP BY item.content_type, tag
+  COUNT(DISTINCT c.id) AS uses
+FROM `${project}.${cleaned_dataset}.content` AS c
+-- One row per item and tag; an item without tags has nothing to count, so it drops out.
+CROSS JOIN UNNEST(c.tags) AS tag
+GROUP BY c.content_type, tag

@@ -2,7 +2,7 @@
 
 > The commands that create the platform the pipeline (Part B) is deployed into: the GCP project and the resources around it. In the [story](../../planning/cloud_story.md), Team A builds this platform; here `bootstrap/bootstrap.sh` stands in for Team A. The commands change a real GCP project; run them by hand, never in CI.
 >
-> **Runbooks, in order:** platform set-up (this runbook), then [manual deployment](runbook_part_b_deployment.md) or its [recorded version](runbook_part_b_deployment_recorded.md).
+> **Runbooks, in order:** platform set-up (this runbook), then [manual deployment](runbook_part_b_deployment.md) or its [recorded version](runbook_part_b_deployment_recorded.md). The deployment from GitHub Actions has its own runbooks in [github_actions/](../github_actions/).
 
 | Part                                             | When                                    | Cost                               |
 | ------------------------------------------------ | --------------------------------------- | ---------------------------------- |
@@ -25,7 +25,7 @@
 | 5 | **APIs:** the 10 that Part B uses and the Billing Budget API | GCP allows a service only after its API is enabled in the project     |
 | 6 | **Cloud Storage service agent:** `roles/pubsub.publisher`    | Cloud Storage publishes the "new file" events that start the function |
 
-The reasons behind each element are in [cloud_story.md](../../planning/cloud_story.md#part-a-elements). The deployment from GitHub Actions adds element 7, GitHub Actions access.
+The reasons behind each element are in [cloud_story.md](../../planning/cloud_story.md#part-a-elements). The deployment from GitHub Actions adds element 7, GitHub Actions access; its [platform set-up](../github_actions/runbook_part_a_platform_setup.md) creates it.
 
 <br>
 
@@ -183,6 +183,6 @@ gcloud projects delete "$PROJECT_ID"
 
 Expected: it asks for confirmation; answer `Y`. Then `gcloud projects describe "$PROJECT_ID"` shows `lifecycleState: DELETE_REQUESTED`.
 
-- **What it removes:** everything in the project, including the state bucket, the enabled APIs, the service agent's role, element 7 if the GitHub Actions platform set-up created it, and the 2 objects that Cloud Run functions created outside Terraform (`gcf-v2-sources-*` and `gcf-artifacts`).
+- **What it removes:** everything in the project, including the state bucket, the enabled APIs, the service agent's role, element 7 if the [GitHub Actions platform set-up](../github_actions/runbook_part_a_platform_setup.md) created it, and the 2 objects that Cloud Run functions created outside Terraform (`gcf-v2-sources-*` and `gcf-artifacts`).
 - **Billing stops,** and the project's resources stop serving.
 - **30 days to change your mind:** until then, `gcloud projects undelete "$PROJECT_ID"` restores the project; after that, Google removes it for good.

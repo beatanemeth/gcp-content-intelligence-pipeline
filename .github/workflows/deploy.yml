@@ -1,0 +1,116 @@
+# The cycle on GCP with the dummy data: apply, upload, checks. destroy.yml removes it.
+# Started by hand only: each run creates resources that cost money until destroy.yml runs.
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+# id-token: the OIDC token that Workload Identity Federation swaps for GCP credentials.
+permissions:
+  contents: read
+  id-token: write
+
+# Every run uses the same Terraform state; a second run waits for the first.
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+# An explicit bash adds -o pipefail; the default (bash -e) would hide a failed bq
+# in front of awk or tail.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    # The environment holds the secrets; a run can start from any branch.
+    environment: dev
+    timeout-minutes: 45
+    env:
+      PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+      TF_DIR: terraform/envs/dev
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      # The values of terraform.tfvars, which is git-ignored.
+      TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_article_author: ${{ secrets.ARTICLE_AUTHOR }}
+      TF_VAR_article_base_url: ${{ secrets.ARTICLE_BASE_URL }}
+      BQ_LOCATION: europe-west1
+      STAGING_DATASET: content_pipeline_dev_staging
+    steps:
+      - uses: actions/checkout@v7
+
+      # No key: the runner's OIDC token becomes the deployer's credentials for
+      # Terraform, gcloud and bq, refreshed for the whole job.
+      - name: Sign in to GCP
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER }}
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      # The logs are public; the secrets are masked, and so is the project number from here on.
+      - name: Mask the project number
+        run: echo "::add-mask::$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
+
+      # The wrapper adds lines to stdout, which would break `terraform output -raw`.
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.16.x"
+          terraform_wrapper: false
+
+      - name: Init
+        id: init
+        run: terraform -chdir="$TF_DIR" init -backend-config="bucket=$STATE_BUCKET"
+
+      - name: Plan
+        run: terraform -chdir="$TF_DIR" plan -out=dev.tfplan
+
+      - name: Apply
+        run: terraform -chdir="$TF_DIR" apply dev.tfplan
+
+      - name: Upload the dummy data
+        run: scripts/upload_data.sh
+
+      # The function runs on the upload's events, after the upload has returned;
+      # until both groups are loaded, the empty_table checks fail.
+      - name: Data checks
+        run: |
+          for attempt in $(seq 1 20); do
+            failures="$(bq --headless --quiet --project_id="$PROJECT_ID" query \
+              --use_legacy_sql=false --location="$BQ_LOCATION" --format=csv \
+              --dataset_id="$PROJECT_ID:$STAGING_DATASET" < function/data_checks.sql |
+              awk -F, 'NR > 1 { sum += $3 } END { print sum + 0 }')"
+            echo "Attempt $attempt: $failures failures"
+            [[ "$failures" -eq 0 ]] && exit 0
+            sleep 15
+          done
+          bq --headless --quiet --project_id="$PROJECT_ID" query \
+            --use_legacy_sql=false --location="$BQ_LOCATION" \
+            --dataset_id="$PROJECT_ID:$STAGING_DATASET" < function/data_checks.sql
+          exit 1
+
+      - name: Function logs
+        if: ${{ !cancelled() && steps.init.outcome == 'success' }}
+        run: |
+          gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="content-pipeline-dev-processor" AND (log_id("run.googleapis.com/stdout") OR log_id("run.googleapis.com/stderr"))' \
+            --project="$PROJECT_ID" --freshness=1h --limit=50 --format="value(timestamp, severity, textPayload)"
+
+      - name: Every view returns rows
+        run: |
+          is_failed=false
+          for view in content_pipeline_dev_cleaned.{articles,blog_posts,content} \
+                      content_pipeline_dev_analysis.{content_per_month,tag_frequency,top_posts_per_category,article_text_stats,engagement_by_category,blog_post_view_velocity}; do
+            rows="$(bq --headless --quiet --project_id="$PROJECT_ID" query \
+              --use_legacy_sql=false --location="$BQ_LOCATION" --format=csv \
+              "SELECT COUNT(*) FROM $view" | tail -n 1)"
+            echo "$view: $rows rows"
+            [[ "$rows" -gt 0 ]] || is_failed=true
+          done
+          [[ "$is_failed" == false ]]
+

@@ -63,7 +63,7 @@ The other folders support all four:
 - `bootstrap/` (the Part A stand-in),
 - `scripts/` (the upload),
 - `data/` (the dummy exports) and
-- `.github/workflows/` (the checks, with no GCP access).
+- `.github/workflows/` (the checks, with no GCP access, and the deployment).
 
 <br>
 
@@ -71,14 +71,16 @@ The other folders support all four:
 .
 ├── .claude/                        # Claude Code rules, skills and settings
 ├── .githooks/                      # merge messages, no commits on main; README: the local Git set-up
-├── .github/workflows/checks.yml    # CI on every pull request, with no GCP access: Python, shell, Terraform
+├── .github/workflows/
+│   ├── checks.yml                  # CI on every pull request, with no GCP access: Python, shell, Terraform
+│   └── deploy.yml, destroy.yml     # one cycle on GCP with the dummy data, each started by hand
 ├── bootstrap/bootstrap.sh          # Part A stand-in: the project, budget, APIs and state bucket
 ├── data/
 │   ├── dummy_raw/                  # made-up exports: articles/ and blogs/; the real ones stay off the repository
 │   └── dummy_cleaned/              # the expected cleaning result, for the tests
 ├── docs/
 │   ├── assets/                     # the pipeline diagram
-│   ├── deployment/manual/          # runbooks: Part A platform set-up, Part B deployment
+│   ├── deployment/                 # runbooks, one folder per deployment: manual/, github_actions/
 │   ├── planning/                   # the story, the pipeline, the cleaning decisions
 │   └── real_run/manual/            # one manual deployment: terminal output and Console screenshots
 ├── function/                       # Python code: main.py, articles.py, data_checks.sql, requirements.txt
@@ -178,16 +180,21 @@ CI runs the same checks on every pull request: [checks.yml](.github/workflows/ch
 
 ## Deployment
 
-The pipeline deploys by hand, from the terminal. Follow the runbooks of its folder in order.
+The pipeline deploys in one of two ways. Choose one and follow the runbooks of its folder; each folder is complete on its own.
 
-| Deployment                    | Folder                                             | Part A: the GCP project, once                                              | Part B: the pipeline, every run                                                                                                                                  |
-| ----------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Manual, from the terminal** | [docs/deployment/manual/](docs/deployment/manual/) | [Platform set-up](docs/deployment/manual/runbook_part_a_platform_setup.md) | [Manual deployment](docs/deployment/manual/runbook_part_b_deployment.md) or its [recorded version](docs/deployment/manual/runbook_part_b_deployment_recorded.md) |
+| Deployment                    | Folder                                                             | Part A: the GCP project, once                                                      | Part B: the pipeline, every run                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Manual, from the terminal** | [docs/deployment/manual/](docs/deployment/manual/)                 | [Platform set-up](docs/deployment/manual/runbook_part_a_platform_setup.md)         | [Manual deployment](docs/deployment/manual/runbook_part_b_deployment.md) or its [recorded version](docs/deployment/manual/runbook_part_b_deployment_recorded.md) |
+| **GitHub Actions**            | [docs/deployment/github_actions/](docs/deployment/github_actions/) | [Platform set-up](docs/deployment/github_actions/runbook_part_a_platform_setup.md) | [Deployment from GitHub Actions](docs/deployment/github_actions/runbook_part_b_deployment.md)                                                                    |
 
-**Part A:** the platform set-up runs `bootstrap/bootstrap.sh` once, as a stand-in for Team A.
+**Part A:** both platform set-ups run the same `bootstrap/bootstrap.sh`. The GitHub Actions one sets `GITHUB_REPO`, so the script also creates the access that the workflow signs in with.
 
 ### Manual, from the terminal
 
 The [manual deployment](docs/deployment/manual/runbook_part_b_deployment.md) deploys the pipeline with Terraform from your laptop, runs it on the data, checks the result and destroys it. The [recorded version](docs/deployment/manual/runbook_part_b_deployment_recorded.md) runs the same steps and saves each command's output to a text file.
 
 **Real run:** the [records of one manual deployment](docs/real_run/manual/) on GCP: the terminal output of each recorded command and the Console screenshots.
+
+### GitHub Actions
+
+The [Deploy workflow](.github/workflows/deploy.yml) runs the same cycle on the dummy data, started by hand. Part B stays deployed until the [Destroy workflow](.github/workflows/destroy.yml), also started by hand, removes it. Both sign in to GCP with Workload Identity Federation, so no service account key exists.

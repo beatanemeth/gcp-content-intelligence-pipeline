@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1580" viewBox="0 0 3200 1580">
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="34" markerHeight="34" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1,1 L10,6 L1,11" fill="none" stroke="#888780" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Liberation Sans", Arial, Helvetica, sans-serif; text-anchor: middle; }
+    .group { fill: none; stroke: #C9C7BF; stroke-width: 3; stroke-dasharray: 14 10; }
+    .group-title { font-size: 54px; fill: #1F1E1D; text-anchor: start; }
+    .laptop { fill: #F1EFE8; stroke: #5F5E5A; stroke-width: 2.5; }
+    .laptop-title { font-size: 48px; fill: #444441; }
+    .laptop-sub { font-size: 40px; fill: #5F5E5A; }
+    .gcp { fill: #EEEDFE; stroke: #534AB7; stroke-width: 2.5; }
+    .gcp-title { font-size: 46px; fill: #3C3489; }
+    .gcp-sub { font-size: 40px; fill: #534AB7; }
+    .bq { fill: #E1F5EE; stroke: #0F6E56; stroke-width: 2.5; }
+    .bq-title { font-size: 52px; fill: #085041; }
+    .bq-sub { font-size: 42px; fill: #0F6E56; }
+    .flow { fill: none; stroke: #888780; stroke-width: 5; marker-end: url(#arrow); }
+    .alert-flow { fill: none; stroke: #888780; stroke-width: 5; stroke-dasharray: 16 12; marker-end: url(#arrow); }
+    .label { font-size: 40px; fill: #5F5E5A; }
+  </style>
+
+  <rect width="3200" height="1580" fill="#FFFFFF"/>
+
+  <!-- 1. Ingest, process and check -->
+  <rect class="group" x="80" y="90" width="3040" height="820" rx="40"/>
+  <text class="group-title" x="150" y="175">1. Ingest, process and check</text>
+
+  <rect class="laptop" x="150" y="240" width="500" height="220" rx="28"/>
+  <text class="laptop-title" x="400" y="335">Laptop</text>
+  <text class="laptop-sub" x="400" y="405">upload_data.sh</text>
+
+  <rect class="gcp" x="750" y="240" width="500" height="220" rx="28"/>
+  <text class="gcp-title" x="1000" y="335">Cloud Storage</text>
+  <text class="gcp-sub" x="1000" y="405">raw/ + _READY</text>
+
+  <rect class="gcp" x="1350" y="240" width="500" height="220" rx="28"/>
+  <text class="gcp-title" x="1600" y="335">Eventarc</text>
+  <text class="gcp-sub" x="1600" y="405">new object event</text>
+
+  <rect class="gcp" x="1950" y="240" width="500" height="220" rx="28"/>
+  <text class="gcp-title" x="2200" y="335">Cloud Run function</text>
+  <text class="gcp-sub" x="2200" y="405">processor</text>
+
+  <rect class="gcp" x="2550" y="240" width="500" height="220" rx="28"/>
+  <text class="gcp-title" x="2800" y="335">Cloud Storage</text>
+  <text class="gcp-sub" x="2800" y="405">processed/</text>
+
+  <path class="flow" d="M662,350 H738"/>
+  <path class="flow" d="M1262,350 H1338"/>
+  <path class="flow" d="M1862,350 H1938"/>
+  <path class="flow" d="M2462,350 H2538"/>
+
+  <!-- A failed data check logs an ERROR; the alert policy sends an email. -->
+  <rect class="gcp" x="1950" y="640" width="500" height="220" rx="28"/>
+  <text class="gcp-title" x="2200" y="735">Cloud Monitoring</text>
+  <text class="gcp-sub" x="2200" y="805">alert email</text>
+  <path class="alert-flow" d="M2200,472 V628"/>
+  <text class="label" x="2170" y="565" style="text-anchor: end;">Data check fails: ERROR log</text>
+
+  <!-- Load job from processed/ into staging -->
+  <path class="flow" d="M2800,472 V985 H580 V1168"/>
+  <text class="label" x="1690" y="960">Load job (WRITE_TRUNCATE_DATA)</text>
+
+  <!-- 2. BigQuery -->
+  <rect class="group" x="80" y="1040" width="3040" height="460" rx="40"/>
+  <text class="group-title" x="150" y="1125">2. BigQuery</text>
+
+  <rect class="bq" x="200" y="1180" width="760" height="230" rx="28"/>
+  <text class="bq-title" x="580" y="1280">content_staging</text>
+  <text class="bq-sub" x="580" y="1355">6 tables</text>
+
+  <rect class="bq" x="1220" y="1180" width="760" height="230" rx="28"/>
+  <text class="bq-title" x="1600" y="1280">content_cleaned</text>
+  <text class="bq-sub" x="1600" y="1355">3 views</text>
+
+  <rect class="bq" x="2240" y="1180" width="760" height="230" rx="28"/>
+  <text class="bq-title" x="2620" y="1280">content_analysis</text>
+  <text class="bq-sub" x="2620" y="1355">6 views</text>
+
+  <path class="flow" d="M972,1295 H1208"/>
+  <path class="flow" d="M1992,1295 H2228"/>
+</svg>

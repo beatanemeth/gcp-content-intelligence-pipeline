@@ -44,7 +44,9 @@ The reasons behind elements 1 to 6 are in [cloud_story.md](../../planning/cloud_
 **Set the three values once:** find the billing account's ID in the `ACCOUNT_ID` column of the list, such as `012345-6789AB-CDEF01`, then store the values in shell variables:
 
 ```bash
+gcloud auth login              # the lists below need it
 gcloud billing accounts list
+gcloud projects list           # an existing Part A: its project ID
 PROJECT_ID=YOUR_PROJECT_ID
 BILLING_ACCOUNT=YOUR_BILLING_ACCOUNT_ID
 GITHUB_REPO=YOUR_GITHUB_USER/gcp-content-intelligence-pipeline
@@ -159,6 +161,7 @@ Expected:
 
 - **Provider:** `ACTIVE`, with the condition `assertion.repository == 'YOUR_GITHUB_USER/gcp-content-intelligence-pipeline'`.
 - **Deployer:** one `principalSet://...` member that ends in `attribute.repository/YOUR_GITHUB_USER/gcp-content-intelligence-pipeline`.
+- **A Part A first set up for another repository:** the deployer shows 2 members, the old repository's and this one's. Harmless: the provider accepts only this repository's tokens.
 
 <br>
 
@@ -172,6 +175,8 @@ The Deploy workflow reads Part A's values from the secrets of the GitHub environ
 | `TF_STATE_BUCKET`                | `YOUR_PROJECT_ID-tfstate`                       |
 | `GCP_WORKLOAD_IDENTITY_PROVIDER` | The line `GCP_WORKLOAD_IDENTITY_PROVIDER: ...` of step 1.2 |
 | `GCP_DEPLOYER`                   | The line `GCP_DEPLOYER: ...` of step 1.2        |
+
+**Step 1.2's output is gone:** run step 1.2 again, or read the values with the commands in [The secrets](runbook_part_b_deployment.md#12-the-secrets) of the deployment runbook.
 
 Next: [deployment from GitHub Actions](runbook_part_b_deployment.md), which creates the GitHub environment and its secrets and starts a run.
 

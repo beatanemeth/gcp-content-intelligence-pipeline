@@ -1,0 +1,9 @@
++ gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="content-pipeline-dev-processor" AND (log_id("run.googleapis.com/stdout") OR log_id("run.googleapis.com/stderr"))' --project=YOUR_PROJECT_ID --freshness=1h --limit=50 '--format=value(timestamp, severity, textPayload)'
+2026-12-16T13:45:00.989649Z	INFO	processed/blogs/2026-12-16/members.ndjson: 8 rows loaded into YOUR_PROJECT_ID.content_pipeline_dev_staging.members
+2026-12-16T13:44:59.532792Z	INFO	processed/blogs/2026-12-16/blog_categories.ndjson: 9 rows loaded into YOUR_PROJECT_ID.content_pipeline_dev_staging.blog_categories
+2026-12-16T13:44:58.127230Z	INFO	processed/blogs/2026-12-16/blog_tags.ndjson: 17 rows loaded into YOUR_PROJECT_ID.content_pipeline_dev_staging.blog_tags
+2026-12-16T13:44:55.888264Z	INFO	processed/blogs/2026-12-16/blog_posts.ndjson: 113 rows loaded into YOUR_PROJECT_ID.content_pipeline_dev_staging.blog_posts
+2026-12-16T13:44:52.944517Z	INFO	processed/articles/2026-12-16/article_categories.ndjson: 8 rows loaded into YOUR_PROJECT_ID.content_pipeline_dev_staging.article_categories
+2026-12-16T13:44:51.315037Z	INFO	processed/articles/2026-12-16/article_categories.ndjson: 8 rows loaded into YOUR_PROJECT_ID.content_pipeline_dev_staging.article_categories
+2026-12-16T13:44:49.694683Z	INFO	processed/articles/2026-12-16/articles.ndjson: 18 rows loaded into YOUR_PROJECT_ID.content_pipeline_dev_staging.articles
+2026-12-16T13:44:48.593906Z	INFO	processed/articles/2026-12-16/articles.ndjson: 18 rows loaded into YOUR_PROJECT_ID.content_pipeline_dev_staging.articles

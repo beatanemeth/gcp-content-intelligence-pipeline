@@ -1,0 +1,27 @@
++ bq query --project_id=YOUR_PROJECT_ID --use_legacy_sql=false --location=europe-west1 'SELECT content_type, tag, uses FROM content_pipeline_dev_analysis.tag_frequency ORDER BY uses DESC, tag LIMIT 20'
+/usr/lib/google-cloud-sdk/platform/bq/third_party/requests/__init__.py:103: RequestsDependencyWarning: urllib3 (1.26.9) or chardet (None)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({})/charset_normalizer ({}) doesn't match a supported "
++--------------+-----------------------+------+
+| content_type |          tag          | uses |
++--------------+-----------------------+------+
+| blog_post    | Inspiring             |   84 |
+| blog_post    | Brew It Differently   |   65 |
+| blog_post    | Everyday Ritual       |   59 |
+| blog_post    | Hospitality           |   49 |
+| blog_post    | Better Together       |   45 |
+| blog_post    | JustOneCup            |   41 |
+| blog_post    | Bloom & Burr          |   38 |
+| blog_post    | AgainstTheGrain       |   30 |
+| blog_post    | Flavour Imagination   |   21 |
+| blog_post    | Roast Science         |   21 |
+| blog_post    | Who Sets the Rules?   |   11 |
+| blog_post    | Speciality Coffee     |   10 |
+| article      | community             |    5 |
+| blog_post    | Espresso & Extraction |    4 |
+| blog_post    | Taste Training        |    3 |
+| blog_post    | Who's the Expert?     |    2 |
+| article      | café owner            |    2 |
+| article      | home brewing          |    2 |
+| article      | morning ritual        |    2 |
+| article      | planning              |    2 |
++--------------+-----------------------+------+
